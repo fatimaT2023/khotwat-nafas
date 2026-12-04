@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>خطوة نفس | Khotwat Nafas</title>
+    <meta name="description" content="منصة تعليمية عربية لمرضى الانسداد الرئوي المزمن وعائلاتهم: خطوة بخطوة نحو الأشياء التي تحبها. للتثقيف فقط، لا علاج." />
+    <meta name="robots" content="index, follow" />
+    <meta property="og:title" content="خطوة نفس | Khotwat Nafas" />
+    <meta property="og:description" content="منصة تعليمية عربية لمرضى الانسداد الرئوي المزمن وعائلاتهم: خطوة بخطوة نحو الأشياء التي تحبها. للتثقيف فقط، لا علاج." />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="خطوة نفس | Khotwat Nafas" />
+    <meta name="twitter:description" content="منصة تعليمية عربية لمرضى الانسداد الرئوي المزمن وعائلاتهم: خطوة بخطوة نحو الأشياء التي تحبها. للتثقيف فقط، لا علاج." />
+    <meta name="theme-color" content="#faf8f2" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 44'%3E%3Ccircle cx='22' cy='22' r='21' fill='%23e5eeaf'/%3E%3Cpath d='M9 30 C16 22 22 28 28 20 S35 12 36 11' stroke='%23173e33' stroke-width='3' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='36' cy='11' r='3.5' fill='%23a65c29'/%3E%3C/svg%3E" />
+    <!-- الخطوط اختيارية: إن لم يتوفر الإنترنت تُستخدم خطوط النظام تلقائياً -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="css/styles.css" />
+
+    <!-- سكربتات عادية مؤجلة (بدون modules) حتى تعمل مع Live Server ومن file:// -->
+    <script defer src="js/content.js"></script>
+    <script defer src="js/illustrations.js"></script>
+    <script defer src="js/store.js"></script>
+    <script defer src="js/app.js"></script>
+  </head>
+  <body>
+    <a href="#main" id="skip-link" class="skip-link">تخطَّ إلى المحتوى</a>
+
+    <div class="shell">
+      <header class="site-header no-print">
+        <div class="container header-row">
+          <a href="#/" id="header-logo" aria-label="خطوة نفس، الصفحة الرئيسية" data-testid="link-logo"></a>
+          <nav aria-label="التنقل الرئيسي" class="desktop-nav">
+            <ul id="desktop-nav-list"></ul>
+          </nav>
+          <button type="button" id="menu-btn" class="menu-btn" aria-expanded="false" aria-controls="mobile-nav" data-testid="button-menu">
+            <span class="menu-icon" aria-hidden="true"></span><span>القائمة</span>
+          </button>
+        </div>
+        <nav id="mobile-nav" aria-label="التنقل" class="mobile-nav" hidden>
+          <ul id="mobile-nav-list" class="container"></ul>
+        </nav>
+      </header>
+
+      <div id="storage-notice" role="alert" class="storage-notice no-print container" data-testid="status-storage" hidden></div>
+
+      <main id="main" class="container main" tabindex="-1">
+        <noscript>
+          <p class="lead">يحتاج هذا الموقع إلى تفعيل JavaScript في المتصفح لعرض الدروس وحفظ اختياراتك.</p>
+        </noscript>
+      </main>
+
+      <footer class="site-footer no-print">
+        <div class="container footer-grid">
+          <div>
+            <div id="footer-logo"></div>
+            <p class="muted mt-sm footer-text">منصة تثقيفية للبالغين المتعايشين مع الانسداد الرئوي المزمن وعائلاتهم. تُحفظ اختياراتك في متصفحك.</p>
+          </div>
+          <ul id="footer-nav" class="footer-nav"></ul>
+        </div>
+      </footer>
+    </div>
+
+    <dialog id="welcome-dialog" class="dialog welcome-dialog no-print" aria-labelledby="welcome-title" aria-describedby="welcome-desc welcome-note">
+      <form method="dialog">
+        <p class="eyebrow">أهلًا بك في خطوة نفس</p>
+        <h2 id="welcome-title" class="font-display h-sub" tabindex="-1" autofocus>كيف نساعدك تبدأ؟</h2>
+        <p id="welcome-desc" class="muted mt-xs">اختر العبارة الأقرب لسبب زيارتك.</p>
+        <div class="welcome-options" role="group" aria-label="سبب زيارتك">
+          <button type="submit" value="/focus" class="welcome-option" data-testid="welcome-diagnosed">
+            <strong>شخّصني الطبيب بالانسداد الرئوي المزمن</strong>
+            <span>أختار المواضيع التي تهمّني</span>
+          </button>
+          <button type="submit" value="/journey/copd-intro" class="welcome-option" data-testid="welcome-unsure">
+            <strong>ما عندي تشخيص أو مش متأكد</strong>
+            <span>أقرأ تعريفًا مبسّطًا عن الحالة</span>
+          </button>
+          <button type="submit" value="/family" class="welcome-option" data-testid="welcome-family">
+            <strong>بدي أساعد شخص قريب مني</strong>
+            <span>أطّلع على دليل العائلة والدعم</span>
+          </button>
+          <button type="submit" value="/journey" class="welcome-option" data-testid="welcome-learning">
+            <strong>حابّ أتعلّم عن الموضوع</strong>
+            <span>أتصفّح الدروس</span>
+          </button>
+        </div>
+        <div class="welcome-footer">
+          <p id="welcome-note" class="small muted">السؤال لتوجيهك داخل الموقع. تشخيص الحالة مسؤولية الفريق الطبي، وإجابتك ما بتنحفظ.</p>
+          <button type="submit" value="" class="link-btn primary-fg strong" data-testid="welcome-skip" formnovalidate>تخطّي السؤال</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- نافذة تأكيد مسح البيانات -->
+    <div id="reset-dialog" class="dialog-backdrop" hidden>
+      <div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="reset-title" aria-describedby="reset-desc">
+        <h2 id="reset-title" class="font-display h-sub">هل تريد مسح كل بياناتك؟</h2>
+        <p id="reset-desc" class="lead muted mt-xs">سيتم حذف مجالات التركيز والهدف والدروس والمهام المكتملة من هذا المتصفح. لا يمكن التراجع.</p>
+        <div class="btn-row mt-md">
+          <button type="button" class="btn-dialog btn-outline" data-action="reset-cancel" data-testid="button-reset-cancel">تراجع</button>
+          <button type="button" class="btn-dialog btn-danger" data-action="reset-confirm" data-testid="button-reset-confirm">نعم، امسح</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+  </body>
+</html>
