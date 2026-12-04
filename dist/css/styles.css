@@ -185,6 +185,7 @@ body.modal-open { overflow: hidden; }
 .footer-nav { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; align-content: start; }
 .footer-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; text-underline-offset: 4px; }
 .footer-nav a:hover { text-decoration: underline; }
+.footer-about { display: inline-flex; align-items: center; min-height: 2.75rem; margin-block-start: .45rem; color: var(--citron); text-decoration: underline; text-underline-offset: .25em; }
 @media (min-width: 768px) { .footer-grid { grid-template-columns: 1.2fr 1fr; } }
 
 .storage-notice { margin-top: 1rem; }
@@ -527,6 +528,11 @@ fieldset.plain { border: 0; min-width: 0; }
 .welcome-recommendation { background: hsl(var(--muted)); border-color: hsl(var(--primary) / .5); }
 .welcome-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; }
 .welcome-footer p { flex: 1 1 14rem; }
+
+.about-intro { border-radius: 1.5rem; padding: clamp(1.2rem, 4vw, 3rem); background: hsl(var(--secondary)); }
+.about-intro .page-header { margin-block-end: .75rem; }
+.about-intro > p { max-width: 52rem; }
+.about-credit { height: 100%; }
 
 .bmi-layout { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .bmi-form .text-input { display: block; }

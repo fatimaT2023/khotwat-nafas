@@ -38,7 +38,7 @@
     if (location.protocol === "file:") return;
     var h = location.hash;
     if (h && h.indexOf("#/") === 0) return;
-    var m = location.pathname.match(/^(.*?)\/(focus|journey(?:\/[^\/]+)?|goal|progress|nutrition|family|references)\/?$/);
+    var m = location.pathname.match(/^(.*?)\/(focus|journey(?:\/[^\/]+)?|goal|progress|nutrition|family|references|about)\/?$/);
     if (m) {
       location.replace(m[1] + "/" + location.search + "#/" + m[2]);
     }
@@ -515,6 +515,24 @@
     document.getElementById("bmi-details").hidden = false;
   }
 
+  function pageAbout() {
+    seo("عن المشروع وفريق العمل", "تعرّف على خطوة نفس، المشروع الطلابي الذي يقدّم محتوى عربيًا مبسّطًا عن الانسداد الرئوي المزمن.");
+    return '<div class="stack-xl">' +
+      '<div class="about-intro">' + pageHeader("عن المشروع", "خطوة نفس", "مشروع طلابي تثقيفي للبالغين المتعايشين مع الانسداد الرئوي المزمن وعائلاتهم.") +
+        '<p>يجمع الموقع دروسًا عربية قصيرة وإرشادات للعائلة وأدوات تساعد الزائر على اختيار هدف وتجهيز أسئلته لفريقه الطبي.</p></div>' +
+      '<section aria-labelledby="about-team"><h2 id="about-team" class="font-display h-section mb-md">فريق العمل</h2>' +
+        '<div class="grid grid-2">' +
+          '<article class="panel about-credit"><span class="home-lesson-icon">' + icon("users") + '</span>' +
+          '<h3 class="font-display h-small mt-sm">الفريق الطلابي</h3>' +
+          '<p class="muted mt-xs">المشاركة في إعداد المشروع التثقيفي.</p></article>' +
+          '<article class="panel about-credit"><span class="home-lesson-icon strong" aria-hidden="true" dir="ltr">FT</span>' +
+          '<p class="small strong primary-fg mt-sm">التصميم والتطوير</p>' +
+          '<h3 class="font-display h-small mt-xs" data-testid="about-developer"><bdi lang="en" dir="ltr">Fatima Tawalbeh</bdi></h3>' +
+          '<p class="muted"><bdi lang="en" dir="ltr">Web Development Engineer</bdi></p></article>' +
+        '</div></section>' +
+      '<p class="muted">للاطّلاع على المصادر المستخدمة في المحتوى، افتح <a href="#/references" class="text-link">صفحة المراجع</a>.</p></div>';
+  }
+
   function pageReferences() {
     seo("المراجع والتنويه الطبي", "مصادر موثوقة عن الانسداد الرئوي المزمن والتأهيل الرئوي، مع حدود استخدام الموقع والخصوصية والسلامة.");
     return '<div class="stack-xl">' +
@@ -567,6 +585,7 @@
     if (path === "/progress") return pageProgress();
     if (path === "/nutrition") return pageNutrition();
     if (path === "/family") return pageFamily();
+    if (path === "/about") return pageAbout();
     if (path === "/references") return pageReferences();
     return pageNotFound();
   }
