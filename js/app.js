@@ -26,6 +26,7 @@
     { href: "/", label: "الرئيسية" },
     { href: "/focus", label: "اكتشف ما يهمك" },
     { href: "/journey", label: "رحلتي التعليمية" },
+    { href: "/nutrition", label: "التغذية" },
     { href: "/goal", label: "هدفي" },
     { href: "/progress", label: "خطواتي" },
     { href: "/family", label: "العائلة والدعم" },
@@ -37,7 +38,7 @@
     if (location.protocol === "file:") return;
     var h = location.hash;
     if (h && h.indexOf("#/") === 0) return;
-    var m = location.pathname.match(/^(.*?)\/(focus|journey(?:\/[^\/]+)?|goal|progress|family|references)\/?$/);
+    var m = location.pathname.match(/^(.*?)\/(focus|journey(?:\/[^\/]+)?|goal|progress|nutrition|family|references)\/?$/);
     if (m) {
       location.replace(m[1] + "/" + location.search + "#/" + m[2]);
     }
@@ -432,6 +433,88 @@
       safetyNote() + "</div>";
   }
 
+  var BMI_CATEGORIES = [
+    { below: 18.5, title: "وزن أقل من النطاق الصحي", advice: "إذا نزل وزنك بدون قصد أو صارت الوجبات صعبة، احكِ مع فريقك الطبي أو اختصاصي التغذية عن الشهية وطريقة الحفاظ على وزنك وقوّتك." },
+    { below: 25, title: "ضمن نطاق الوزن الصحي", advice: "حافظ على تنوّع وجباتك وراقب أي تغيّر غير مقصود في وزنك أو شهيتك، واذكره لفريقك الطبي." },
+    { below: 30, title: "زيادة في الوزن", advice: "ناقش مع اختصاصي التغذية خطة تناسب حالتك إذا كان الوزن يؤثر على نشاطك. ابدأ بمراجعة عادات الوجبات مع الفريق بدل تحديد هدف وزن من رقم المؤشر وحده." },
+    { below: Infinity, title: "ضمن نطاق السمنة", advice: "ناقش النتيجة مع فريقك الطبي أو اختصاصي التغذية. أي خطة لإدارة الوزن تحتاج تراعي حالتك التنفّسية وقوّة العضلات واحتياجاتك الغذائية." }
+  ];
+  var bmiNumber = new Intl.NumberFormat("ar-JO", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+  function pageNutrition() {
+    seo("التغذية ومؤشر كتلة الجسم", "احسب مؤشر كتلة الجسم للبالغين وتعرّف على إرشادات عامة للتغذية مع الانسداد الرئوي المزمن.");
+    return pageHeader("التغذية", "التغذية ومؤشر كتلة الجسم", "احسب المؤشر باستخدام طولك ووزنك، واقرأ كيف تفهم النتيجة مع فريقك الطبي.") +
+      '<section class="bmi-layout" aria-labelledby="bmi-title">' +
+        '<form id="bmi-form" class="panel bmi-form" autocomplete="off" novalidate>' +
+          '<h2 id="bmi-title" class="font-display h-sub">حاسبة BMI</h2>' +
+          '<p id="bmi-scope" class="muted mt-xs">للبالغين من عمر ٢٠ سنة، خارج فترة الحمل. الحساب داخل متصفحك والطول والوزن ما بينحفظوا.</p>' +
+          '<div class="grid grid-2 mt-md">' +
+            '<div><label for="bmi-height" class="strong">الطول (سم)</label><input id="bmi-height" class="text-input" type="text" inputmode="decimal" maxlength="8" placeholder="١٧٠" aria-describedby="bmi-scope bmi-error" required></div>' +
+            '<div><label for="bmi-weight" class="strong">الوزن (كغ)</label><input id="bmi-weight" class="text-input" type="text" inputmode="decimal" maxlength="8" placeholder="٧٠" aria-describedby="bmi-scope bmi-error" required></div>' +
+          '</div><p id="bmi-error" class="danger-fg strong mt-xs" role="alert" hidden></p>' +
+          '<div class="btn-row mt-md"><button type="submit" class="btn-lg btn-primary">احسب المؤشر</button><button type="reset" class="btn-lg btn-outline">مسح القيم</button></div>' +
+        '</form>' +
+        '<div class="bmi-result panel" aria-live="polite" aria-atomic="true">' +
+          '<p class="small strong primary-fg">نتيجة مؤشر كتلة الجسم</p>' +
+          '<p id="bmi-placeholder" class="muted mt-xs">أدخل الطول والوزن لعرض المؤشر وفئته.</p>' +
+          '<div id="bmi-details" hidden><p class="bmi-score" id="bmi-score"></p>' +
+          '<p id="bmi-category" class="font-display h-small"></p><p id="bmi-advice" class="mt-xs"></p></div>' +
+          '<p class="small muted mt-sm">الفئة تقريبية. المؤشر وحده ما بيقيس العضلات أو يشخّص سوء التغذية، وما بيحدّد هدف وزن مناسب لك.</p>' +
+        '</div></section>' +
+      '<section aria-labelledby="nutrition-guide" class="mt-xl">' +
+        '<h2 id="nutrition-guide" class="font-display h-section mb-md">الأكل اليومي مع الانسداد الرئوي المزمن</h2>' +
+        '<div class="grid grid-3">' +
+          '<div class="soft soft-sage"><h3 class="font-display h-small">نوّع وجباتك</h3><p class="mt-xs">اختَر أطعمة متنوعة، مثل العدس والبيض واللبن، مع الخضار والفواكه والحبوب الكاملة حسب ما يناسبك.</p></div>' +
+          '<div class="soft soft-sand"><h3 class="font-display h-small">إذا أتعبك الأكل</h3><p class="mt-xs">جرّب وجبات أصغر ومتفرقة، وخذ وقتك أثناء الأكل. إذا استمرت صعوبة إكمال الوجبات، احكِ مع فريقك الطبي.</p></div>' +
+          '<div class="soft soft-sky"><h3 class="font-display h-small">انتبه لتغيّر الوزن</h3><p class="mt-xs">إذا لاحظت نزولًا غير مقصود في وزنك أو تراجعًا في شهيتك، ناقش ذلك مع فريقك حتى لو كان مؤشر كتلة جسمك ضمن النطاق الصحي.</p></div>' +
+        '</div><p class="small muted mt-md">المصادر <a class="text-link" href="https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html">فئات BMI لدى CDC</a> و<a class="text-link" href="https://www.lung.org/lung-health-diseases/lung-disease-lookup/copd/living-with-copd/nutrition">التغذية مع الانسداد الرئوي المزمن لدى جمعية الرئة الأمريكية</a>.</p></section>';
+  }
+
+  function measurement(value) {
+    var digits = "٠١٢٣٤٥٦٧٨٩۰۱۲۳۴۵۶۷۸۹";
+    var normalized = value.trim().replace(/[٠-٩۰-۹]/g, function (digit) {
+      return String(digits.indexOf(digit) % 10);
+    }).replace(/[٫,]/g, ".");
+    return /^\d+(\.\d+)?$/.test(normalized) ? Number(normalized) : NaN;
+  }
+
+  function clearBmiResult(form) {
+    form.querySelectorAll('[aria-invalid="true"]').forEach(function (field) { field.removeAttribute("aria-invalid"); });
+    document.getElementById("bmi-error").hidden = true;
+    document.getElementById("bmi-details").hidden = true;
+    document.getElementById("bmi-placeholder").hidden = false;
+  }
+
+  function onBmiSubmit(e) {
+    var form = e.target;
+    if (form.id !== "bmi-form") return;
+    e.preventDefault();
+    clearBmiResult(form);
+    var heightField = document.getElementById("bmi-height");
+    var weightField = document.getElementById("bmi-weight");
+    var height = measurement(heightField.value);
+    var weight = measurement(weightField.value);
+    var invalidHeight = !(height >= 50 && height <= 300);
+    var invalidWeight = !(weight >= 10 && weight <= 700);
+    if (invalidHeight || invalidWeight) {
+      var error = document.getElementById("bmi-error");
+      if (invalidHeight) heightField.setAttribute("aria-invalid", "true");
+      if (invalidWeight) weightField.setAttribute("aria-invalid", "true");
+      error.textContent = invalidHeight ? "أدخل طولًا بين ٥٠ و٣٠٠ سم، مثل ١٧٠." : "أدخل وزنًا بين ١٠ و٧٠٠ كغ، مثل ٧٠.";
+      error.hidden = false;
+      (invalidHeight ? heightField : weightField).focus();
+      return;
+    }
+    var bmi = weight * 10000 / (height * height);
+    var category = BMI_CATEGORIES.find(function (item) { return bmi < item.below; });
+    // عرض منزلة عشرية دون التقريب إلى فئة أعلى قرب حدود التصنيف.
+    document.getElementById("bmi-score").textContent = bmiNumber.format(Math.floor(bmi * 10) / 10);
+    document.getElementById("bmi-category").textContent = category.title;
+    document.getElementById("bmi-advice").textContent = category.advice;
+    document.getElementById("bmi-placeholder").hidden = true;
+    document.getElementById("bmi-details").hidden = false;
+  }
+
   function pageReferences() {
     seo("المراجع والتنويه الطبي", "مصادر موثوقة عن الانسداد الرئوي المزمن والتأهيل الرئوي، مع حدود استخدام الموقع والخصوصية والسلامة.");
     return '<div class="stack-xl">' +
@@ -482,6 +565,7 @@
     if (m) return pageLesson(m[1]);
     if (path === "/goal") return pageGoal();
     if (path === "/progress") return pageProgress();
+    if (path === "/nutrition") return pageNutrition();
     if (path === "/family") return pageFamily();
     if (path === "/references") return pageReferences();
     return pageNotFound();
@@ -571,13 +655,44 @@
     var welcome = document.getElementById("welcome-dialog");
     var key = "khotwat-nafas:welcome:v1";
     try {
-      if (window.localStorage.getItem(key) === "seen") return;
+      if (window.localStorage.getItem(key) === "seen-v2") return;
     } catch (e) { /* يبقى السؤال قابلاً للتخطّي عند تعطّل التخزين */ }
+
+    var title = document.getElementById("welcome-title");
+    var description = document.getElementById("welcome-desc");
+    var reasons = document.getElementById("welcome-reasons");
+    var topics = document.getElementById("welcome-topics");
+    var recommendation = document.getElementById("welcome-recommendation");
+    var back = document.getElementById("welcome-back");
+    var progress = document.getElementById("welcome-progress");
+    var stepLabel = document.getElementById("welcome-step-label");
+    var selectedReason;
+
+    function showTopics(show) {
+      reasons.hidden = show;
+      topics.hidden = !show;
+      back.hidden = !show;
+      progress.value = show ? 2 : 1;
+      stepLabel.textContent = show ? "السؤال ٢ من ٢" : "السؤال ١ من ٢";
+      title.textContent = show ? "شو حابّ تستكشف أول؟" : "كيف نساعدك تبدأ؟";
+      description.textContent = show ? "اختيارك بيفتح لك الصفحة المرتبطة بالموضوع." : "اختر العبارة الأقرب لسبب زيارتك.";
+      (show ? title : selectedReason).focus();
+    }
+
+    reasons.addEventListener("click", function (e) {
+      var choice = e.target.closest("[data-route]");
+      if (!choice) return;
+      selectedReason = choice;
+      recommendation.value = choice.dataset.route;
+      recommendation.querySelector("span").textContent = choice.querySelector("span").textContent;
+      showTopics(true);
+    });
+    back.addEventListener("click", function () { showTopics(false); });
 
     welcome.addEventListener("close", function () {
       document.body.classList.remove("modal-open");
       try {
-        window.localStorage.setItem(key, "seen");
+        window.localStorage.setItem(key, "seen-v2");
       } catch (e) { /* لا تعتمد متابعة التصفّح على نجاح التخزين */ }
 
       if (welcome.returnValue && currentPath() === "/") {
@@ -619,6 +734,7 @@
 
   function onInput(e) {
     var el = e.target;
+    if (el.form && el.form.id === "bmi-form") clearBmiResult(el.form);
     if (el.getAttribute && el.getAttribute("data-action") === "other-text") {
       S.setOtherText(el.value);
       var c = main.querySelector('[data-role="other-count"]');
@@ -724,6 +840,10 @@
 
     main.addEventListener("change", onChange);
     main.addEventListener("input", onInput);
+    main.addEventListener("submit", onBmiSubmit);
+    main.addEventListener("reset", function (e) {
+      if (e.target.id === "bmi-form") clearBmiResult(e.target);
+    });
     document.addEventListener("click", onClick);
     document.addEventListener("keydown", onKeydown);
     dialog.addEventListener("click", function (e) { if (e.target === dialog) closeReset(); });

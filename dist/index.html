@@ -66,30 +66,51 @@
 
     <dialog id="welcome-dialog" class="dialog welcome-dialog no-print" aria-labelledby="welcome-title" aria-describedby="welcome-desc welcome-note">
       <form method="dialog">
-        <p class="eyebrow">أهلًا بك في خطوة نفس</p>
+        <div class="welcome-progress">
+          <p class="eyebrow" id="welcome-step-label">السؤال ١ من ٢</p>
+          <progress id="welcome-progress" value="1" max="2" aria-label="تقدّم أسئلة البداية"></progress>
+        </div>
         <h2 id="welcome-title" class="font-display h-sub" tabindex="-1" autofocus>كيف نساعدك تبدأ؟</h2>
         <p id="welcome-desc" class="muted mt-xs">اختر العبارة الأقرب لسبب زيارتك.</p>
-        <div class="welcome-options" role="group" aria-label="سبب زيارتك">
-          <button type="submit" value="/focus" class="welcome-option" data-testid="welcome-diagnosed">
+        <div class="welcome-options" id="welcome-reasons" role="group" aria-labelledby="welcome-title">
+          <button type="button" data-route="/focus" class="welcome-option" data-testid="welcome-diagnosed">
             <strong>شخّصني الطبيب بالانسداد الرئوي المزمن</strong>
             <span>أختار المواضيع التي تهمّني</span>
           </button>
-          <button type="submit" value="/journey/copd-intro" class="welcome-option" data-testid="welcome-unsure">
+          <button type="button" data-route="/journey/copd-intro" class="welcome-option" data-testid="welcome-unsure">
             <strong>ما عندي تشخيص أو مش متأكد</strong>
             <span>أقرأ تعريفًا مبسّطًا عن الحالة</span>
           </button>
-          <button type="submit" value="/family" class="welcome-option" data-testid="welcome-family">
+          <button type="button" data-route="/family" class="welcome-option" data-testid="welcome-family">
             <strong>بدي أساعد شخص قريب مني</strong>
             <span>أطّلع على دليل العائلة والدعم</span>
           </button>
-          <button type="submit" value="/journey" class="welcome-option" data-testid="welcome-learning">
+          <button type="button" data-route="/journey" class="welcome-option" data-testid="welcome-learning">
             <strong>حابّ أتعلّم عن الموضوع</strong>
             <span>أتصفّح الدروس</span>
           </button>
         </div>
+        <div class="welcome-options" id="welcome-topics" role="group" aria-labelledby="welcome-title" hidden>
+          <button type="submit" id="welcome-recommendation" class="welcome-option welcome-recommendation">
+            <strong>ابدأ بالمحتوى المقترح</strong>
+            <span></span>
+          </button>
+          <button type="submit" value="/nutrition" class="welcome-option" data-testid="welcome-nutrition">
+            <strong>التغذية والوزن</strong><span>حاسبة BMI وإرشادات للوجبات</span>
+          </button>
+          <button type="submit" value="/journey/pacing" class="welcome-option">
+            <strong>الحركة وتنظيم الجهد</strong><span>أفكار لتوزيع الجهد خلال اليوم</span>
+          </button>
+          <button type="submit" value="/journey/anxiety" class="welcome-option">
+            <strong>القلق وضيق النفس</strong><span>تعرّف على العلاقة بينهما</span>
+          </button>
+        </div>
         <div class="welcome-footer">
-          <p id="welcome-note" class="small muted">السؤال لتوجيهك داخل الموقع. تشخيص الحالة مسؤولية الفريق الطبي، وإجابتك ما بتنحفظ.</p>
-          <button type="submit" value="" class="link-btn primary-fg strong" data-testid="welcome-skip" formnovalidate>تخطّي السؤال</button>
+          <p id="welcome-note" class="small muted">الأسئلة لتوجيهك داخل الموقع. إجاباتك ما بتنحفظ.</p>
+          <div class="btn-row-sm">
+            <button type="button" id="welcome-back" class="link-btn primary-fg strong" hidden>رجوع</button>
+            <button type="submit" value="" class="link-btn primary-fg strong" data-testid="welcome-skip">تخطّي الأسئلة</button>
+          </div>
         </div>
       </form>
     </dialog>

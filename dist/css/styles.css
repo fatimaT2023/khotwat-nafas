@@ -511,6 +511,9 @@ fieldset.plain { border: 0; min-width: 0; }
 }
 .welcome-dialog::backdrop { background: hsl(156 32% 12% / .66); }
 .welcome-dialog h2:focus { outline: none; }
+.welcome-progress { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem 1rem; margin-block-end: .75rem; }
+.welcome-progress .eyebrow { margin: 0; }
+.welcome-progress progress { width: 5rem; height: .55rem; accent-color: hsl(var(--primary)); }
 .welcome-options { display: grid; gap: .5rem; margin-block: 1rem; }
 .welcome-option {
   display: grid; gap: .12rem; min-height: 3.25rem; padding: .6rem .85rem;
@@ -521,8 +524,16 @@ fieldset.plain { border: 0; min-width: 0; }
   background: hsl(var(--muted)); border-color: hsl(var(--primary));
 }
 .welcome-option span { color: hsl(var(--muted-foreground)); font-size: .9rem; }
+.welcome-recommendation { background: hsl(var(--muted)); border-color: hsl(var(--primary) / .5); }
 .welcome-footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; }
 .welcome-footer p { flex: 1 1 14rem; }
+
+.bmi-layout { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
+.bmi-form .text-input { display: block; }
+.bmi-form .text-input[aria-invalid="true"] { border-color: hsl(var(--destructive)); }
+.bmi-result { background: hsl(var(--secondary)); }
+.bmi-score { margin-block: .4rem; color: hsl(var(--primary)); font-size: clamp(2.4rem, 6vw, 4rem); font-weight: 700; line-height: 1.2; }
+@media (min-width: 52rem) { .bmi-layout { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); } }
 
 .toast {
   position: fixed; bottom: 1.5rem; left: 50%; z-index: 90; transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
