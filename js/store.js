@@ -134,6 +134,7 @@
     resetAll: function () {
       try {
         window.localStorage.removeItem(KEY);
+        window.localStorage.removeItem("khotwat-nafas:cat:v1");
         status = "ok";
       } catch (e) {
         status = "blocked";

@@ -1,0 +1,81 @@
+(function () {
+  "use strict";
+  const key = "khotwat-nafas:cat:v1";
+  const official = "https://www.catestonline.org/patient-site-test-page-arabic-egypt.html";
+  const guide = "https://www.catestonline.org/content/dam/global/catestonline/documents/CAT_HCP%20User%20Guide.pdf";
+  const domains = [
+    ["السعال", "copd-intro", "ابدأ بفهم الأعراض وجهّز أسئلتك للفريق المعالج."],
+    ["البلغم", "copd-intro", "راجع تعريف المرض ودوّن ما تود سؤاله عن تغيّر الأعراض."],
+    ["انزعاج الصدر", "breathing-awareness", "تعرّف على موضوع التنفّس وما تناقشه مع الفريق المعالج."],
+    ["الجهد البدني", "pacing", "استكشف طرق توزيع الجهد على نشاطات يومك."],
+    ["النشاط داخل المنزل", "activity-plan", "اقرأ عن التخطيط للأنشطة مع فريقك الطبي."],
+    ["الثقة بالخروج من المنزل", "family-participation", "استكشف دور شخص قريب في التخطيط لخروج يناسبك."],
+    ["النوم", "pacing", "ناقش صعوبة النوم مع فريقك، واقرأ عن تنظيم الجهد نهارًا."],
+    ["الطاقة", "pacing", "اقرأ كيف ترتّب المهام وفترات الراحة حسب أولوياتك."]
+  ];
+  const number = new Intl.NumberFormat("ar-JO");
+  function valid(values) {
+    return Array.isArray(values) && values.length === 8 && values.every(v => Number.isInteger(v) && v >= 0 && v <= 5);
+  }
+  function lesson(id) {
+    return '<a class="text-link" href="#/journey/' + id + '">' + window.KN_CONTENT.getLesson(id).title + '</a>';
+  }
+  function page() {
+    const rows = domains.map(([name], i) => '<label class="cat-row"><span>البند ' + number.format(i + 1) + ' · ' + name + '</span><select required aria-label="درجة البند ' + number.format(i + 1) + '، ' + name + '"><option value="">اختر الدرجة</option>' +
+      [0,1,2,3,4,5].map(n => '<option value="' + n + '">' + number.format(n) + '</option>').join("") + '</select></label>').join("");
+    return '<p><a class="btn-lg btn-primary" href="' + official + '" target="_blank" rel="noopener noreferrer">افتح اختبار CAT العربي الرسمي (نافذة جديدة)</a></p>' +
+      '<form class="panel mt-lg" id="cat-form"><h2 class="font-display h-sub">درجات نموذجك المكتمل</h2><p class="muted">انقل درجة كل بند من ٠ إلى ٥. تُحسب النتيجة عند اكتمال الدرجات.</p><div class="grid grid-2 mt-md">' + rows + '</div></form>' +
+      '<section class="mt-md" id="cat-result" aria-live="polite"></section>' +
+      '<p class="mt-md">يقيس CAT أثر المرض كما تصفه. النتيجة للتثقيف ومناقشتها مع فريقك المعالج، ولا تُستخدم للتشخيص أو لاتخاذ قرار علاجي. عند ألم صدر جديد أو ضيق نفس شديد اطلب المساعدة العاجلة.</p>' +
+      '<p class="small mt-xs"><a class="text-link" href="' + guide + '">دليل تفسير CAT الرسمي</a></p>' +
+      '<div class="btn-row mt-md"><button type="button" id="cat-save" class="btn-lg btn-primary" hidden>احفظ النتيجة على هذا الجهاز</button><button type="button" id="cat-restart" class="btn-lg btn-outline">إعادة التقييم</button><button type="button" id="cat-delete" class="btn-lg btn-danger-outline" hidden>احذف النتيجة المحفوظة</button></div><p class="small muted mt-xs">الحفظ اختياري ويشمل درجات البنود على هذا المتصفح فقط.</p><p id="cat-status" role="status"></p>';
+  }
+  function mount(root) {
+    const form = root.querySelector("#cat-form");
+    const fields = Array.from(form.querySelectorAll("select"));
+    const result = root.querySelector("#cat-result");
+    const save = root.querySelector("#cat-save");
+    const remove = root.querySelector("#cat-delete");
+    const status = root.querySelector("#cat-status");
+    const values = () => fields.map(f => f.value === "" ? null : Number(f.value));
+    function update() {
+      const scores = values();
+      save.hidden = !valid(scores);
+      if (save.hidden) { result.innerHTML = ""; return; }
+      const sum = scores.reduce((a,b) => a + b, 0);
+      const level = sum < 10 ? "منخفض" : sum <= 20 ? "متوسط" : sum <= 30 ? "مرتفع" : "مرتفع جدًا";
+      const peak = Math.max(...scores);
+      const next = domains.map(([name,id,tip], i) => scores[i] === peak && peak > 0 ?
+        '<li><strong>' + name + ' (' + number.format(peak) + '/٥)</strong> — ' + tip + ' ' + lesson(id) + '</li>' : '').join('');
+      result.innerHTML = '<div class="panel"><h2 class="font-display h-sub">نتيجتك ' + number.format(sum) + ' من ٤٠ · تأثير ' + level +
+        '</h2><h3 class="font-display h-small mt-md">خطوتك القادمة</h3>' + (next ? '<p>هذه أعلى الدرجات في إجاباتك، مع مواد تعليمية لكل مجال.</p><ul class="disc">' + next + '</ul>' :
+        '<p>جميع درجاتك صفر. يمكنك استكشاف ما يهمّك في <a class="text-link" href="#/journey">المكتبة التعليمية</a>.</p>') +
+        (peak > 0 && scores[5] === peak ? '<p class="mt-sm">إذا كان القلق يشغلك أيضًا، يمكنك قراءة ' + lesson("anxiety") + '.</p>' : '') + '</div>';
+    }
+    form.addEventListener("change", () => { status.textContent = ""; update(); });
+    function reset() { form.reset(); update(); fields[0].focus(); }
+    root.querySelector("#cat-restart").onclick = () => {
+      reset(); status.textContent = remove.hidden ? "يمكنك إدخال درجات جديدة." : "يمكنك إدخال درجات جديدة. تبقى النتيجة السابقة محفوظة حتى تحذفها أو تحفظ نتيجة أخرى.";
+    };
+    save.onclick = () => {
+      const scores = values();
+      if (!valid(scores)) return;
+      try { localStorage.setItem(key, JSON.stringify(scores)); remove.hidden = false; status.textContent = "حُفظت النتيجة على هذا الجهاز."; }
+      catch { status.textContent = "تعذّر الحفظ في هذا المتصفح."; }
+    };
+    remove.onclick = () => {
+      try { localStorage.removeItem(key); remove.hidden = true; reset(); status.textContent = "حُذفت النتيجة المحفوظة."; }
+      catch { status.textContent = "تعذّر حذف النتيجة من تخزين المتصفح."; }
+    };
+    try {
+      const raw = localStorage.getItem(key);
+      if (raw === null) return;
+      remove.hidden = false;
+      const scores = JSON.parse(raw);
+      if (!valid(scores)) throw Error();
+      fields.forEach((f,i) => { f.value = String(scores[i]); });
+      update(); status.textContent = "هذه آخر نتيجة حفظتها على هذا الجهاز.";
+    } catch { status.textContent = "تعذّر تحميل نتيجة محفوظة. يمكنك إدخال درجاتك الآن."; }
+  }
+  window.KN_CAT = { page, mount };
+})();

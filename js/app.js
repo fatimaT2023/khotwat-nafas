@@ -25,6 +25,7 @@
   var NAV = [
     { href: "/", label: "الرئيسية" },
     { href: "/focus", label: "اكتشف ما يهمك" },
+    { href: "/cat", label: "تقييم CAT" },
     { href: "/journey", label: "رحلتي التعليمية" },
     { href: "/nutrition", label: "التغذية" },
     { href: "/goal", label: "هدفي" },
@@ -578,6 +579,10 @@
   function route(path) {
     if (path === "/") return pageHome();
     if (path === "/focus") return pageFocus();
+    if (path === "/cat") {
+      seo("تقييم CAT", "افهم نتيجة تقييم أثر الانسداد الرئوي المزمن واختر دروسًا مرتبطة بإجاباتك.");
+      return pageHeader("تقييم CAT", "أثر المرض على حياتك اليومية", "أكمل النموذج العربي الرسمي، ثم ارجع إلى هذه الصفحة وانقل درجات البنود الثمانية بالترتيب.") + window.KN_CAT.page();
+    }
     if (path === "/journey") return pageJourney();
     var m = path.match(/^\/journey\/([^\/]+)$/);
     if (m) return pageLesson(m[1]);
@@ -640,6 +645,7 @@
     var active = document.activeElement;
     var fk = active && main.contains(active) ? active.getAttribute("data-fk") : null;
     main.innerHTML = route(path);
+    if (path === "/cat") window.KN_CAT.mount(main);
     renderNav(path);
     renderStorage();
     if (isNav) {

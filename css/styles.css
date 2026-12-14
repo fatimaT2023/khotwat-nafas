@@ -186,6 +186,8 @@ body.modal-open { overflow: hidden; }
 .footer-nav a { display: inline-flex; align-items: center; min-height: 2.75rem; text-underline-offset: 4px; }
 .footer-nav a:hover { text-decoration: underline; }
 .footer-about { display: inline-flex; align-items: center; min-height: 2.75rem; margin-block-start: .45rem; color: var(--citron); text-decoration: underline; text-underline-offset: .25em; }
+.cat-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; padding: .75rem; background: hsl(var(--muted)); border-radius: .75rem; }
+.cat-row select { font: inherit; color: inherit; background: white; min-height: 2.75rem; border: 1px solid hsl(var(--input)); border-radius: .5rem; padding-inline: .5rem; }
 @media (min-width: 768px) { .footer-grid { grid-template-columns: 1.2fr 1fr; } }
 
 .storage-notice { margin-top: 1rem; }
