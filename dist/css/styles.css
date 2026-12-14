@@ -169,7 +169,7 @@ body.modal-open { overflow: hidden; }
 .mnav-link { display: flex; align-items: center; min-height: 2.75rem; border-radius: .75rem; padding: .55rem .85rem; font-weight: 600; background: hsl(var(--muted)); }
 .mnav-link.is-on { background: hsl(var(--primary)); color: hsl(var(--primary-foreground)); }
 @media (min-width: 640px) { .mobile-nav ul { grid-template-columns: 1fr 1fr; } }
-@media (min-width: 64rem) {
+@media (min-width: 78rem) {
   .desktop-nav { display: block; }
   .menu-btn, .mobile-nav { display: none !important; }
 }
@@ -535,6 +535,29 @@ fieldset.plain { border: 0; min-width: 0; }
 .about-intro .page-header { margin-block-end: .75rem; }
 .about-intro > p { max-width: 52rem; }
 .about-credit { height: 100%; }
+.lab { --lab-size: 1.1rem; }
+.lab p, .lab li, .lab figcaption, .lab .btn-lg { font-size: var(--lab-size); }
+.lab .h-sub { font-size: calc(var(--lab-size) * 1.45); }
+.lab .btn-lg { min-height: 3rem; }
+.lab-steps { list-style: decimal; padding-inline-start: 1.8em; }
+.lab-steps li { padding: .5em; border-radius: .6em; }
+.lab-steps li.current { background: hsl(var(--secondary)); }
+.lab-steps button { margin-top: .4em; }
+.lab figure { align-self: start; }
+.lab figure svg, .lab-diagram { width: 100%; max-height: 19rem; }
+.lab-stage { align-items: center; }
+.lab-out, .lab-in, .lab-lip-purse { opacity: 0; }
+.lab-stage[data-phase="1"] .lab-in, .lab-stage[data-phase="2"] .lab-out, .lab-stage[data-phase="2"] .lab-lip-purse { opacity: 1; }
+.lab-stage[data-phase="2"] .lab-lip-rest { opacity: 0; }
+.lab-belly, .lab-chest { transform-box: fill-box; transform-origin: left center; transition: transform 1.4s ease; }
+.lab-diaphragm { transition: transform 1.4s ease; }
+.lab-stage[data-phase="1"] .lab-belly { transform: scaleX(1.19); }
+.lab-stage[data-phase="1"] .lab-chest { transform: scaleX(1.025); }
+.lab-stage[data-phase="1"] .lab-diaphragm { transform: translateY(8px); }
+.lab-stream { stroke-dasharray: 7 6; }
+.lab-stage.moving .lab-stream { animation: lab-air 1.6s linear infinite; }
+.lab-stage[data-phase="2"] .lab-stream { animation-duration: 2.6s; }
+@keyframes lab-air { to { stroke-dashoffset: -26; } }
 
 .bmi-layout { display: grid; gap: 1rem; grid-template-columns: minmax(0, 1fr); align-items: start; }
 .bmi-form .text-input { display: block; }

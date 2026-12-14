@@ -8,6 +8,7 @@
 
   var KEY = "khotwat-nafas:v1";
   var K = window.KN_CONTENT;
+  var allLessons = K.LESSONS.concat(window.KN_LAB.lessons);
 
   function emptyData() {
     return { focuses: [], goalId: null, otherGoalText: "", completedLessons: [], completedTasks: [] };
@@ -24,7 +25,7 @@
 
   var valid = {
     domains: toSet(K.DOMAINS.map(function (d) { return d.id; })),
-    lessons: toSet(K.LESSONS.map(function (l) { return l.id; })),
+    lessons: toSet(allLessons.map(function (l) { return l.id; })),
     goals: toSet(K.GOALS.map(function (g) { return g.id; })),
     tasks: toSet(allTasks.map(function (t) { return t.id; }))
   };
@@ -101,6 +102,7 @@
   var Store = {
     KEY: KEY,
     allTasks: allTasks,
+    allLessons: allLessons,
     get data() { return data; },
     get status() { return status; },
     subscribe: function (fn) { listeners.push(fn); },
@@ -152,7 +154,7 @@
       var active = K.GENERAL_TASKS.concat(goal ? goal.tasks : []).map(function (t) { return t.id; });
       var tasksDone = active.filter(function (id) { return data.completedTasks.indexOf(id) >= 0; }).length;
       var lessonsDone = data.completedLessons.length;
-      var lessonsTotal = K.LESSONS.length;
+      var lessonsTotal = allLessons.length;
       var total = lessonsTotal + active.length;
       return {
         lessonsDone: lessonsDone,

@@ -27,6 +27,7 @@
     { href: "/focus", label: "اكتشف ما يهمك" },
     { href: "/cat", label: "تقييم CAT" },
     { href: "/journey", label: "رحلتي التعليمية" },
+    { href: "/breathing", label: "مختبر التنفس" },
     { href: "/nutrition", label: "التغذية" },
     { href: "/goal", label: "هدفي" },
     { href: "/progress", label: "خطواتي" },
@@ -124,7 +125,7 @@
   function pageHome() {
     seo("الرئيسية", "خطوة نفس: رفيق تعليمي عربي لمرضى الانسداد الرئوي المزمن وعائلاتهم، يساعدك تفهم وتخطط للعودة إلى الأشياء التي تحبها. للتثقيف فقط.");
     var progress = S.progress();
-    var nextLesson = K.LESSONS.find(function (lesson) { return !has(S.data.completedLessons, lesson.id); });
+    var nextLesson = S.allLessons.find(function (lesson) { return !has(S.data.completedLessons, lesson.id); });
     var hasProgress = progress.lessonsDone > 0;
     var nextLink = nextLesson ? link("/journey/" + nextLesson.id) : link("/progress");
     var nextLabel = nextLesson ? (hasProgress ? "تابع التعلّم" : "اقرأ أول درس") : "عرض تقدّمي";
@@ -362,8 +363,8 @@
     var d = S.data, p = S.progress();
     var empty = p.lessonsDone === 0 && p.tasksDone === 0;
     var r = 70, circ = 2 * Math.PI * r;
-    var doneLessons = K.LESSONS.filter(function (l) { return has(d.completedLessons, l.id); });
-    var pending = K.LESSONS.filter(function (l) { return !has(d.completedLessons, l.id); });
+    var doneLessons = S.allLessons.filter(function (l) { return has(d.completedLessons, l.id); });
+    var pending = S.allLessons.filter(function (l) { return !has(d.completedLessons, l.id); });
     var active = p.activeTaskIds.map(function (id) { return S.allTasks.filter(function (t) { return t.id === id; })[0]; }).filter(Boolean);
 
     var html = pageHeader("خطواتي وتقدمي", "ما تعلّمته حتى الآن") +
@@ -584,6 +585,12 @@
       return pageHeader("تقييم CAT", "أثر المرض على حياتك اليومية", "أكمل النموذج العربي الرسمي، ثم ارجع إلى هذه الصفحة وانقل درجات البنود الثمانية بالترتيب.") + window.KN_CAT.page();
     }
     if (path === "/journey") return pageJourney();
+    if (path === "/breathing") {
+      seo("مختبر التنفس", "تقنيات التنفّس المستخدمة في التأهيل الرئوي.");
+      return pageHeader("Breathing Techniques", "مختبر التنفس", "اختر تقنية لقراءة خطواتها، ثم مشاهدة الحركة والاستماع إلى شرحها.") + window.KN_LAB.index();
+    }
+    var technique = window.KN_LAB.lessons.find(function (t) { return path === "/breathing/" + t.id || path === "/journey/" + t.id; });
+    if (technique) { seo(technique.title, technique.intro); return window.KN_LAB.page(technique); }
     var m = path.match(/^\/journey\/([^\/]+)$/);
     if (m) return pageLesson(m[1]);
     if (path === "/goal") return pageGoal();
@@ -644,7 +651,9 @@
     var path = currentPath();
     var active = document.activeElement;
     var fk = active && main.contains(active) ? active.getAttribute("data-fk") : null;
+    window.KN_LAB.dispose();
     main.innerHTML = route(path);
+    window.KN_LAB.mount(main);
     if (path === "/cat") window.KN_CAT.mount(main);
     renderNav(path);
     renderStorage();
@@ -850,7 +859,7 @@
       setMenu(false);
       main.focus({ preventScroll: true });
     });
-    window.matchMedia("(min-width: 64rem)").addEventListener("change", function (e) {
+    window.matchMedia("(min-width: 78rem)").addEventListener("change", function (e) {
       if (e.matches && !mobileNav.hidden) {
         setMenu(false);
         if (mobileNav.contains(document.activeElement) || document.activeElement === menuBtn) main.focus();
