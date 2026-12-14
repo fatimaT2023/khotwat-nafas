@@ -84,7 +84,7 @@
       t.steps.map((step,i)=>'<li>' + step + '<div>' + button('listen-'+i,'استمع للخطوة '+(i+1)) + '</div></li>').join('') + '</ol><figure>' + posture(belly) + '<figcaption>اجلس براحة، وأرخِ الرقبة والكتفين.</figcaption></figure></div></section>' +
       '<section class="panel"><h2 class="h-sub">شاهد واستمع</h2><p>شاهد شرحًا للحركة أو اختر المرحلة بنفسك. سرعة الرسم للعرض فقط. تنفّس بالوتيرة التي تناسبك.</p>' +
       '<div class="btn-row mt-sm">' + button('sound','تفعيل التوجيه الصوتي') + button('stop-audio','إيقاف الصوت') + '</div><p class="small muted" data-audio role="status"></p>' +
-      '<div class="lab-stage grid grid-2 mt-md"><div>' + diagram(belly) + '</div><div aria-live="polite"><h3 class="h-small" data-phase>جاهز للمشاهدة</h3><p data-caption>ابدأ العرض أو اختر الشهيق أو الزفير.</p></div></div>' +
+      '<div class="lab-stage grid grid-2 mt-md"><div>' + diagram(belly) + '</div><div aria-live="polite"><h3 class="h-small" data-phase-label>جاهز للمشاهدة</h3><p data-caption>ابدأ العرض أو اختر الشهيق أو الزفير.</p></div></div>' +
       '<div class="btn-row mt-md">' + button('start','بدء المحاكاة') + button('stop','إيقاف المحاكاة') + button('restart','إعادة العرض') +
       button('inhale','عرض الشهيق') + button('exhale','عرض الزفير') + '</div></section>' +
       '<section class="panel"><h2 class="h-sub">اختبر فهمك</h2><p>' + t.question + '</p><div class="btn-row mt-sm">' +
@@ -121,12 +121,12 @@
       stop(); phase = i; running = auto;
       stage.dataset.phase = i;
       stage.classList.add('moving');
-      lab.querySelector('[data-phase]').textContent = ['الوضعية','الشهيق','الزفير'][i];
+      lab.querySelector('[data-phase-label]').textContent = ['الوضعية','الشهيق','الزفير'][i];
       lab.querySelector('[data-caption]').textContent = t.steps[i];
       lab.querySelectorAll('.lab-steps li').forEach((li,n)=>li.classList.toggle('current',n===i));
       function next() {
         if (auto && i < 2) show(i+1,true);
-        else { stop(); if(auto) lab.querySelector('[data-phase]').textContent = 'اكتمل العرض'; }
+        else { stop(); if(auto) lab.querySelector('[data-phase-label]').textContent = 'اكتمل العرض'; }
       }
       if (audible) speak(i,next);
       else timer = setTimeout(next, i===2 ? 4800 : 3200);
@@ -144,7 +144,7 @@
       else if (action==='sound') { setSound(!audible); if(phase>=0) show(phase,running); }
       else if (action==='stop-audio') { setSound(false); if(running) show(phase,true); else silence(); }
       else if (action==='start' || action==='restart') show(0,true);
-      else if (action==='stop') {stop(); lab.querySelector('[data-phase]').textContent='العرض متوقّف';}
+      else if (action==='stop') {stop(); lab.querySelector('[data-phase-label]').textContent='العرض متوقّف';}
       else if (action==='inhale' || action==='exhale') show(action==='inhale'?1:2,false);
       else if (action==='larger' || action==='smaller') {
         size=Math.max(1,Math.min(1.6,size+(action==='larger'?.15:-.15))); lab.style.setProperty('--lab-size',size+'rem');
