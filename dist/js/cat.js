@@ -47,9 +47,24 @@
       const peak = Math.max(...scores);
       const next = domains.map(([name,id,tip], i) => scores[i] === peak && peak > 0 ?
         '<li><strong>' + name + ' (' + number.format(peak) + '/٥)</strong> — ' + tip + ' ' + lesson(id) + '</li>' : '').join('');
+      const highest = i => peak > 0 && scores[i] === peak;
+      const areaCards = [];
+      if (highest(3) || highest(4)) areaCards.push(
+        '<section class="mt-md"><h4 class="font-display h-small">الحركة والنشاط</h4><p>محتوى يساعدك على فهم تنظيم الجهد والتعامل مع النشاط اليومي.</p><ul class="disc"><li>وزّع المهام، وخطّط لفترات راحة، ورتّب الأدوات لتكون قريبة. ' + lesson("pacing") + '</li><li>تعرّف على مهارات التنفس المستخدمة أثناء النشاط عبر <a class="text-link" href="#/breathing">مختبر التنفس</a>.</li><li>ناقش الحركة المناسبة لك ضمن خطة فريقك المعالج. ' + lesson("activity-plan") + '</li></ul></section>'
+      );
+      if (highest(2) || highest(3) || highest(5)) areaCards.push(
+        '<section class="mt-md"><h4 class="font-display h-small">القلق والخوف من ضيق النفس</h4><p>إذا كان ضيق النفس يثير القلق أو الخوف لديك، تعرّف على العلاقة بينهما، وأفكار الاسترخاء والتوعية، ومتى تطلب دعمًا من مختص.</p><p>' + lesson("anxiety") + ' · ' + lesson("feelings") + '</p></section>'
+      );
+      if (highest(6) || highest(7)) areaCards.push(
+        '<section class="mt-md"><h4 class="font-display h-small">النوم والطاقة</h4><ul class="disc"><li>راجع عادات النوم، ودوّن ما يؤثر في راحتك لمناقشته مع فريقك المعالج.</li><li>اطّلع على <a class="text-link" href="https://www.lung.org/lung-health-diseases/lung-disease-lookup/copd/living-with-copd/nutrition" target="_blank" rel="noopener noreferrer">معلومات التغذية والوجبات مع COPD</a>.</li><li>إذا استمر التعب، ناقشه مع فريقك. ويمكنك استكشاف ' + lesson("pacing") + ' لتنظيم الجهد.</li></ul></section>'
+      );
+      if (highest(5)) areaCards.push(
+        '<section class="mt-md"><h4 class="font-display h-small">العائلة والحياة الاجتماعية</h4><p>أفكار لطلب المساعدة بالطريقة التي تناسبك، والمحافظة على التواصل، والتخطيط للعودة إلى الأنشطة المهمة بالتنسيق مع فريقك.</p><p>' + lesson("family-participation") + ' · ' + lesson("personal-goals") + '</p></section>'
+      );
       result.innerHTML = '<div class="panel"><h2 class="font-display h-sub">نتيجتك ' + number.format(sum) + ' من ٤٠ · تأثير ' + level +
         '</h2><h3 class="font-display h-small mt-md">خطوتك القادمة</h3>' + (next ? '<p>هذه أعلى الدرجات في إجاباتك، مع مواد تعليمية لكل مجال.</p><ul class="disc">' + next + '</ul>' :
         '<p>جميع درجاتك صفر. يمكنك استكشاف ما يهمّك في <a class="text-link" href="#/journey">المكتبة التعليمية</a>.</p>') +
+        (areaCards.length ? '<div class="mt-md">' + areaCards.join("") + '</div>' : '') +
         (peak > 0 && scores[3] === peak ? '<p class="mt-sm">لأن ضيق النفس مع الجهد كان من أعلى درجاتك، نقترح <a class="text-link" href="#/breathing">مختبر التنفس</a> للتعرّف بالصوت والرسم على تقنيات التنفّس المستخدمة في التأهيل الرئوي.</p>' : '') +
         (peak > 0 && scores[5] === peak ? '<p class="mt-sm">إذا كان القلق يشغلك أيضًا، يمكنك قراءة ' + lesson("anxiety") + '.</p>' : '') + '</div>';
     }

@@ -24,15 +24,18 @@
 
   var NAV = [
     { href: "/", label: "الرئيسية" },
-    { href: "/focus", label: "اكتشف ما يهمك" },
-    { href: "/cat", label: "تقييم CAT" },
-    { href: "/journey", label: "رحلتي التعليمية" },
-    { href: "/breathing", label: "مختبر التنفس" },
-    { href: "/nutrition", label: "التغذية" },
-    { href: "/goal", label: "هدفي" },
-    { href: "/progress", label: "خطواتي" },
-    { href: "/family", label: "العائلة والدعم" },
-    { href: "/references", label: "المراجع" }
+    { href: "/focus", label: "اكتشف ما يهمك", icon: "compass" },
+    { href: "/respiratory-guide", label: "دليل التنفّس", icon: "lungs" },
+    { href: "/cat", label: "تقييم CAT", icon: "checkCircle" },
+    { href: "/journey", label: "رحلتي التعليمية", icon: "book" },
+    { href: "/breathing", label: "مختبر التنفس", icon: "airflow" },
+    { href: "/activity", label: "الحركة والنشاط", icon: "footprints" },
+    { href: "/nutrition", label: "التغذية", icon: "sprout" },
+    { href: "/goal", label: "هدفي", icon: "target" },
+    { href: "/progress", label: "خطواتي", icon: "progress" },
+    { href: "/family", label: "الدعم العائلي", icon: "users" },
+    { href: "/mental-support", label: "الدعم النفسي", icon: "message" },
+    { href: "/references", label: "المراجع", icon: "bookmark" }
   ];
 
   /* ---------- تحويل المسارات القديمة (مثل /journey/pulmonary-rehab) إلى hash ---------- */
@@ -40,7 +43,7 @@
     if (location.protocol === "file:") return;
     var h = location.hash;
     if (h && h.indexOf("#/") === 0) return;
-    var m = location.pathname.match(/^(.*?)\/(focus|journey(?:\/[^\/]+)?|goal|progress|nutrition|family|references|about)\/?$/);
+    var m = location.pathname.match(/^(.*?)\/(focus|journey(?:\/[^\/]+)?|respiratory-guide|goal|progress|nutrition|activity|family|mental-support|references|about)\/?$/);
     if (m) {
       location.replace(m[1] + "/" + location.search + "#/" + m[2]);
     }
@@ -77,8 +80,8 @@
   }
 
   /* ---------- مكونات مشتركة ---------- */
-  function pageHeader(eyebrow, title, bodyHtml) {
-    return '<header class="page-header rise"><p class="eyebrow">' + esc(eyebrow) + "</p>" +
+  function pageHeader(eyebrow, title, bodyHtml, extraClass) {
+    return '<header class="page-header rise' + (extraClass ? ' ' + esc(extraClass) : '') + '"><p class="eyebrow">' + esc(eyebrow) + "</p>" +
       '<h1 class="font-display h-page">' + esc(title) + "</h1>" +
       (bodyHtml ? '<div class="page-lead">' + bodyHtml + "</div>" : "") + "</header>";
   }
@@ -91,10 +94,26 @@
       "</div></aside>";
   }
 
+  function lessonPhoto(lesson, className) {
+    return '<img class="lesson-photo ' + (className || "") + '" src="assets/journey-photos/' + esc(lesson.id) + '.jpg" alt="صورة واقعية لدرس ' + esc(lesson.title) + '" loading="lazy" decoding="async">';
+  }
+
+  var domainPhotoLesson = {
+    movement: "pacing",
+    mental: "anxiety",
+    social: "family-participation",
+    life: "copd-intro"
+  };
+
+  function domainPhoto(domain) {
+    var representative = K.getLesson(domainPhotoLesson[domain.id]);
+    return representative ? lessonPhoto(representative, "domain-photo") : A.domainGlyph(domain.id, "glyph-md");
+  }
+
   function lessonCard(l) {
     var done = has(S.data.completedLessons, l.id);
     return '<a href="' + link("/journey/" + esc(l.id)) + '" class="lesson-card" data-testid="card-lesson-' + esc(l.id) + '">' +
-      '<div class="lesson-card-art">' + A.lessonArt(l.illustration, "art") +
+      '<div class="lesson-card-art">' + lessonPhoto(l, "card-photo") +
       (done ? '<span class="done-badge">' + icon("checkCircle") + " مكتمل</span>" : "") + "</div>" +
       '<div class="lesson-card-body"><span class="muted small">' + esc(K.getDomain(l.domain).title) + "</span>" +
       '<span class="font-display card-title">' + esc(l.title) + "</span>" +
@@ -130,11 +149,15 @@
     var nextLink = nextLesson ? link("/journey/" + nextLesson.id) : link("/progress");
     var nextLabel = nextLesson ? (hasProgress ? "تابع التعلّم" : "اقرأ أول درس") : "عرض تقدّمي";
     return '<div class="home stack-xl">' +
+      '<section class="home-affiliation" aria-label="الجهة الأكاديمية للمشروع">' +
+        '<img src="assets/respiratory-therapy-program-logo.jpeg" alt="شعار برنامج العلاج التنفسي في جامعة العلوم والتكنولوجيا الأردنية" width="72" height="72" loading="lazy">' +
+        '<div><p class="small strong">مشروع طلابي من برنامج العلاج التنفسي</p><p class="small">جامعة العلوم والتكنولوجيا الأردنية</p></div>' +
+      '</section>' +
       '<section class="hero">' +
         '<div class="hero-copy rise">' +
           '<p class="eyebrow">دليل عربي للانسداد الرئوي المزمن</p>' +
-          '<h1 class="font-display hero-title">افهم حالتك.<br><span>وخطّط لما تحبّ.</span></h1>' +
-          '<p class="lead">دروس قصيرة لك ولعائلتك. تعلّم على مهلك، واختر هدفًا يهمّك، وجهّز أسئلتك لفريقك الطبي.</p>' +
+          '<h1 class="font-display hero-title">كل حلم إله طريق...<br><span>وكل خطوة بتقرّبك منه.</span></h1>' +
+          '<p class="lead">تعلّم عن صحة التنفس، اكتشف ما يساعدك، واختَر هدفك الشخصي. رحلتك تبدأ بخطوة صغيرة.</p>' +
           '<div class="btn-row">' +
             '<a href="#/focus" class="btn-lg btn-primary" data-testid="button-start-journey">ابدأ رحلتك</a>' +
             '<a href="#/journey" class="btn-lg btn-outline" data-testid="link-browse-lessons">تصفّح الدروس</a>' +
@@ -149,6 +172,8 @@
               heroMotionLabel() + '</button></figcaption></figure>' +
       "</section>" +
 
+      window.KN_MENTAL_SUPPORT.dailyMarkup() +
+      window.KN_GOAL_JOURNEY.nextMarkup() +
       '<section class="home-explore" aria-labelledby="domains">' +
         '<div class="section-heading"><h2 id="domains" class="font-display h-section">تعلّم بما يناسبك</h2>' +
         '<p class="muted">اختر ما يهمّك من المجالات، أو افتح الدرس التالي مباشرة.</p></div>' +
@@ -199,8 +224,8 @@
     seo("اكتشف ما يهمك", "اختر المجالات التي تهمك في رحلتك التعليمية مع الانسداد الرئوي المزمن، واحصل على دروس مرتبطة بها.");
     var d = S.data;
     var related = K.LESSONS.filter(function (l) { return has(d.focuses, l.domain); });
-    return pageHeader("اكتشف ما يهمك", "شو أكثر إشي حابب تركز عليه في رحلتك؟",
-        "اختر مجالاً أو أكثر. يمكنك تعديل اختيارك في أي وقت، وهو لا يعني شيئاً عن حالتك الصحية.") +
+    return '<header class="nutrition-infographic-header focus-page-title rise" aria-labelledby="focus-title"><span class="nutrition-apple journey-title-mark" aria-hidden="true">' + icon("compass") + '</span><div><h1 id="focus-title" class="font-display">شو أكثر إشي حابب تركز عليه في رحلتك؟</h1><p>اكتشف المجالات الأقرب لما يهمك</p></div></header>' +
+      '<p class="focus-page-description muted">اختر مجالاً أو أكثر. يمكنك تعديل اختيارك في أي وقت، وهو لا يعني شيئاً عن حالتك الصحية.</p>' +
       '<fieldset class="plain"><legend class="sr-only">مجالات التركيز (يمكن اختيار أكثر من مجال)</legend><div class="grid grid-2">' +
         K.DOMAINS.map(function (dm) {
           var on = has(d.focuses, dm.id);
@@ -231,8 +256,8 @@
     var domains = K.DOMAINS.filter(function (dm) {
       return journeyFilter === "all" ? true : journeyFilter === "mine" ? has(d.focuses, dm.id) : dm.id === journeyFilter;
     });
-    return pageHeader("رحلتي التعليمية", "دروس قصيرة، بلغة قريبة منك",
-        'أكملت <strong class="fg" data-testid="text-lessons-done">' + p.lessonsDone + "</strong> من " + p.lessonsTotal + " دروس. خذ وقتك، لا يوجد ترتيب إلزامي.") +
+    return '<header class="nutrition-infographic-header journey-page-title rise" aria-labelledby="journey-title"><span class="nutrition-apple journey-title-mark" aria-hidden="true">' + icon("book") + '</span><div><h1 id="journey-title" class="font-display">رحلتي التعليمية</h1><p>دروس قصيرة، بلغة قريبة منك</p></div></header>' +
+      '<p class="journey-progress-summary muted">أكملت <strong class="fg" data-testid="text-lessons-done">' + p.lessonsDone + "</strong> من " + p.lessonsTotal + " دروس. خذ وقتك، لا يوجد ترتيب إلزامي.</p>" +
       '<div role="group" aria-label="تصفية حسب المجال" class="chips">' +
         chips.map(function (c) {
           var on = journeyFilter === c.id;
@@ -243,7 +268,7 @@
         domains.map(function (dm) {
           var list = K.LESSONS.filter(function (l) { return l.domain === dm.id; });
           var done = list.filter(function (l) { return has(d.completedLessons, l.id); }).length;
-          return '<section aria-labelledby="dom-' + esc(dm.id) + '"><div class="domain-head">' + A.domainGlyph(dm.id, "glyph-md") +
+          return '<section aria-labelledby="dom-' + esc(dm.id) + '"><div class="domain-head">' + domainPhoto(dm) +
             '<div><h2 id="dom-' + esc(dm.id) + '" class="font-display h-sub">' + esc(dm.title) + '</h2><p class="muted">' + done + " من " + list.length + " مكتمل</p></div></div>" +
             lessonGrid(list) + "</section>";
         }).join("") +
@@ -287,7 +312,7 @@
       '<p class="muted">' + esc(K.getDomain(lesson.domain).title) + " · " + esc(lesson.minutes) + " دقائق</p>" +
       '<h1 class="font-display h-lesson">' + esc(lesson.title) + "</h1>" +
       '<p class="lesson-intro muted">' + esc(lesson.intro) + "</p>" +
-      '<div class="rise mt-lg">' + A.lessonArt(lesson.illustration, "art") + "</div>" +
+      '<div class="rise mt-lg lesson-hero-photo">' + lessonPhoto(lesson, "detail-photo") + "</div>" +
       '<div class="lesson-body">' + lesson.body.map(function (p) { return "<p>" + esc(p) + "</p>"; }).join("") + "</div>" +
       '<div class="takeaway">' + icon("bulb", "icon-lg") + '<div><p class="font-display strong">الخلاصة</p><p class="lead mt-xs" data-testid="text-takeaway">' + esc(lesson.takeaway) + "</p></div></div>" +
       (lesson.quiz ? quizBox(lesson) : "") +
@@ -317,45 +342,8 @@
   }
 
   function pageGoal() {
-    seo("هدفي وخطوتي القادمة", "اختر هدفاً شخصياً يهمك، واحصل على دروس مرتبطة ومهام تخطيط وتأمل تعليمية يمكنك طباعتها.");
-    var d = S.data, goal = d.goalId ? K.getGoal(d.goalId) : null;
-    var html = '<div class="no-print">' +
-      pageHeader("هدفي وخطوتي القادمة", "ما الشيء الذي تحب أن تعود إليه؟",
-        "اختر هدفاً واحداً. سنقترح دروساً ومهام تخطيط وتأمل، وليست تعليمات تمارين. اختيارك لا يعني أن النشاط مناسب لك طبياً؛ ناقشه مع فريقك.") +
-      '<fieldset class="plain"><legend class="sr-only">اختر هدفك</legend><div class="grid grid-3 gap-sm">' +
-        K.GOALS.map(function (g) {
-          var on = d.goalId === g.id;
-          return '<label class="goal-choice' + (on ? " is-on" : "") + '" data-testid="option-goal-' + esc(g.id) + '">' +
-            '<input type="radio" name="goal" class="sr-only" data-action="set-goal" data-id="' + esc(g.id) + '" data-fk="goal-' + esc(g.id) + '"' + (on ? " checked" : "") + ' data-testid="radio-goal-' + esc(g.id) + '">' +
-            '<span class="goal-choice-head"><span class="font-display card-title">' + esc(g.title) + '</span><span class="radio-dot" aria-hidden="true"></span></span>' +
-            '<span class="muted mt-xs">' + esc(g.description) + "</span></label>";
-        }).join("") +
-      "</div></fieldset>" +
-      (d.goalId === "other" ?
-        '<div class="rise other-goal"><label for="other-goal" class="strong lead block">اكتب هدفك بكلمات عامة</label>' +
-        '<p id="other-hint" class="muted">مثل: «الذهاب إلى السوق مع ابنتي». من فضلك لا تكتب معلومات صحية أو أدوية أو أرقام.</p>' +
-        '<input id="other-goal" type="text" aria-describedby="other-hint other-count" maxlength="120" value="' + esc(d.otherGoalText) + '" data-action="other-text" data-fk="other-goal" class="text-input" data-testid="input-other-goal" autocomplete="off">' +
-        '<p id="other-count" class="small muted mt-xs"><span data-role="other-count">' + d.otherGoalText.length + "</span> / 120</p></div>" : "") +
-      (goal ? '<button type="button" class="link-btn muted mt-sm" data-action="clear-goal" data-testid="button-clear-goal">إلغاء اختيار الهدف</button>' : "") +
-      "</div>";
-
-    if (goal) {
-      html += '<section class="mt-xl" aria-labelledby="plan">' +
-        '<div class="print-only print-head"><h1>خطوة نفس — خطة هدفي التعليمية</h1><p>ورقة تعليمية للتخطيط والتأمل، لمشاركتها مع فريقك الطبي. ليست وصفة علاجية أو برنامج تمارين.</p></div>' +
-        '<div class="plan-head"><div><p class="muted">هدفي</p><h2 id="plan" class="font-display h-section primary-fg" data-role="goal-title" data-testid="text-goal-title">' + esc(goalTitleText()) + "</h2></div>" +
-        '<button type="button" class="btn-lg btn-primary no-print" data-action="print" data-testid="button-print-plan">' + icon("printer") + " اطبع خطتي</button></div>" +
-        '<h3 class="font-display h-sub mt-lg mb-sm">مهام مرتبطة بهدفي</h3><ul class="task-list">' + goal.tasks.map(taskRow).join("") + "</ul>" +
-        '<h3 class="font-display h-sub mt-lg mb-sm">مهام تخطيط وتأمل عامة</h3><ul class="task-list">' + K.GENERAL_TASKS.map(taskRow).join("") + "</ul>" +
-        '<h3 class="font-display h-sub mt-lg mb-sm">دروس تساعدك</h3>' +
-        '<div class="no-print">' + lessonGrid(goal.lessons.map(K.getLesson).filter(Boolean)) + "</div>" +
-        '<ul class="print-only print-lessons">' + goal.lessons.map(function (id) { var l = K.getLesson(id); return l ? "<li>" + esc(l.title) + "</li>" : ""; }).join("") + "</ul>" +
-        '<div class="print-only mt-md"><p class="strong">أسئلتي لفريقي الطبي:</p><p>1. ..........................................................</p><p>2. ..........................................................</p><p>3. ..........................................................</p></div>' +
-        '<div class="mt-lg">' + safetyNote() + "</div></section>";
-    } else {
-      html += '<div class="no-print empty-dashed mt-xl"><p class="font-display h-sub">اختر هدفاً من الأعلى لتظهر خطتك التعليمية.</p>' +
-        '<a href="#/journey" class="text-link mt-sm inline-block" data-testid="link-goal-empty-journey">أو ابدأ بالدروس أولاً</a></div>';
-    }
-    return html;
+    seo("رحلة هدفي وخطوتي القادمة", "رحلة تفاعلية من اختيار هدف شخصي إلى تحديد التحديات والمحتوى والخطوات والإنجازات.");
+    return '<header class="nutrition-infographic-header goal-page-title rise" aria-labelledby="goal-page-title"><span class="nutrition-apple goal-title-mark" aria-hidden="true">' + icon("target") + '</span><div><h1 id="goal-page-title" class="font-display">هدفك، رحلتك، وخطوتك القادمة</h1><p>خمس مراحل تساعدك تربط هدفك بما تتعلمه وتختار إنجازه</p></div></header>' + window.KN_GOAL_JOURNEY.markup();
   }
 
   function pageProgress() {
@@ -367,7 +355,7 @@
     var pending = S.allLessons.filter(function (l) { return !has(d.completedLessons, l.id); });
     var active = p.activeTaskIds.map(function (id) { return S.allTasks.filter(function (t) { return t.id === id; })[0]; }).filter(Boolean);
 
-    var html = pageHeader("خطواتي وتقدمي", "ما تعلّمته حتى الآن") +
+    var html = pageHeader("خطواتي وتقدّمي", "ما تعلّمته حتى الآن", "تابع الدروس والمهام التي أنجزتها، واختر خطوتك التالية على مهل.", "progress-page-header") +
       '<div role="note" class="info-note">' + icon("info", "icon-md primary-fg") +
       '<p class="lead"><strong>تنبيه مهم:</strong> هذا تقدّم تعليمي فقط (دروس قرأتها ومهام تخطيط أنجزتها). لا يقيس تحسّن حالتك الصحية، ولا شدة المرض، ولا نجاح التأهيل الرئوي.</p></div>';
 
@@ -378,7 +366,7 @@
         '<div class="btn-row center-row mt-md"><a href="#/journey/copd-intro" class="btn-lg btn-primary" data-testid="link-first-lesson">أول درس</a>' +
         '<a href="#/goal" class="btn-lg btn-outline" data-testid="link-empty-goal">اختر هدفاً</a></div></div>';
     } else {
-      html += '<div class="progress-layout"><div class="panel center">' +
+      html += '<div class="progress-layout"><div class="panel center progress-summary-panel">' +
         '<svg viewBox="0 0 180 180" class="ring" role="img" aria-label="التقدم التعليمي ' + p.percent + ' بالمئة">' +
           '<circle cx="90" cy="90" r="' + r + '" fill="none" stroke="hsl(198 35% 92%)" stroke-width="16"/>' +
           '<circle class="ring-bar" cx="90" cy="90" r="' + r + '" fill="none" stroke="hsl(158 38% 38%)" stroke-width="16" stroke-linecap="round" stroke-dasharray="' + circ.toFixed(2) + '" stroke-dashoffset="' + (circ * (1 - p.percent / 100)).toFixed(2) + '" transform="rotate(-90 90 90)"/>' +
@@ -388,13 +376,13 @@
         '<div><dt class="small muted">المهام</dt><dd data-testid="text-tasks-count">' + p.tasksDone + "/" + p.tasksTotal + "</dd></div></dl>" +
         (!d.goalId ? '<p class="small muted mt-sm">المهام هنا هي المهام العامة. اختر هدفاً لإضافة مهامه.</p>' : "") +
         "</div>" +
-        '<div class="stack-lg">' +
-          '<section><h2 class="font-display h-sub mb-sm">دروس مكتملة (' + doneLessons.length + ")</h2>" +
+        '<div class="stack-lg progress-content-stack">' +
+          '<section class="panel progress-section"><h2 class="font-display h-sub mb-sm">دروس مكتملة (' + doneLessons.length + ")</h2>" +
             (doneLessons.length ? '<ul class="tag-list">' + doneLessons.map(function (l) { return '<li><a href="' + link("/journey/" + esc(l.id)) + '" class="tag tag-done">' + esc(l.title) + "</a></li>"; }).join("") + "</ul>"
               : '<p class="muted">لا دروس مكتملة بعد.</p>') + "</section>" +
-          '<section><h2 class="font-display h-sub mb-sm">دروس بانتظارك (' + pending.length + ")</h2>" +
+          '<section class="panel progress-section"><h2 class="font-display h-sub mb-sm">دروس بانتظارك (' + pending.length + ")</h2>" +
             '<ul class="tag-list">' + pending.map(function (l) { return '<li><a href="' + link("/journey/" + esc(l.id)) + '" class="tag">' + esc(l.title) + "</a></li>"; }).join("") + "</ul></section>" +
-          '<section><h2 class="font-display h-sub mb-sm">مهام التعلّم</h2><ul class="status-list">' +
+          '<section class="panel progress-section"><h2 class="font-display h-sub mb-sm">مهام التعلّم</h2><ul class="status-list">' +
             active.map(function (t) {
               var dn = has(d.completedTasks, t.id);
               return '<li><span class="status ' + (dn ? "status-done" : "status-pending") + '">' + (dn ? "مكتملة" : "معلّقة") + "</span>" + esc(t.text) + "</li>";
@@ -410,29 +398,13 @@
   }
 
   function pageFamily() {
-    seo("العائلة والدعم", "كيف تدعم العائلة شخصاً يتعايش مع الانسداد الرئوي المزمن: تشجيع الاستقلالية، الدعم النفسي والاجتماعي، ومتى نتواصل مع المختصين.");
-    function bullets(list, cls) {
-      return '<ul class="bullets ' + cls + '">' + list.map(function (t) { return '<li><span class="bullet" aria-hidden="true"></span>' + esc(t) + "</li>"; }).join("") + "</ul>";
-    }
-    return '<div class="stack-xl">' +
-      '<div class="split">' + pageHeader("العائلة والدعم", "أن تكون سنداً، لا بديلاً", "دعم العائلة يصنع فرقاً كبيراً. والدعم الأجمل هو الذي يحفظ للشخص استقلاليته وكرامته وقراره.") +
-        A.lessonArt("table", "art") + "</div>" +
-      '<section class="grid grid-2 gap-md">' +
-        '<div class="soft soft-sage"><h2 class="font-display h-sub icon-title">' + icon("sprout", "icon-lg sage-fg") + " ما يساعد</h2>" + bullets(K.FAMILY_DO, "b-sage") + "</div>" +
-        '<div class="soft soft-sand"><h2 class="font-display h-sub icon-title">' + icon("handHeart", "icon-lg sand-fg") + " ما يُفضّل تجنبه</h2>" + bullets(K.FAMILY_AVOID, "b-sand") + "</div>" +
-      "</section>" +
-      '<section class="panel"><h2 class="font-display h-sub icon-title">' + icon("message", "icon-lg primary-fg") + " الدعم النفسي والاجتماعي</h2>" +
-        '<div class="grid grid-2 gap-md lead mt-sm">' +
-          "<p>الاستماع دون أحكام من أقوى أشكال الدعم. أحياناً يحتاج الشخص أن يتحدث عن مخاوفه أكثر من حاجته لنصيحة.</p>" +
-          "<p>ساعدوه في البقاء على تواصل مع أصدقائه وأنشطته المحببة بالطريقة التي تناسبه. والعائلة أيضاً تحتاج دعماً؛ لا بأس أن تطلبوه لأنفسكم.</p>" +
-        "</div></section>" +
-      '<section aria-labelledby="contact" class="contact-box"><h2 id="contact" class="font-display h-sub icon-title">' + icon("phone", "icon-lg primary-fg") + " متى نتواصل مع المختصين؟</h2>" +
-        '<div class="grid grid-3 gap-md mt-md">' +
-          '<div class="contact contact-urgent"><p class="strong danger-fg">مساعدة عاجلة فوراً</p><p class="mt-xs">ألم في الصدر، إغماء، ضيق نفس شديد أو غير معتاد، أو أفكار بإيذاء النفس. اتصلوا بالطوارئ واتبعوا خطة الطوارئ الشخصية.</p></div>' +
-          '<div class="contact contact-muted"><p class="strong">الفريق الطبي المعالج</p><p class="mt-xs">عند تغيّر الأعراض المعتادة، أو وجود أسئلة عن النشاط أو الأدوية أو الأكسجين، أو قبل أي هدف يتطلب مجهوداً.</p></div>' +
-          '<div class="contact contact-sage"><p class="strong">مختص الصحة النفسية</p><p class="mt-xs">عندما يستمر الحزن أو القلق أو الانسحاب، ويؤثر على النوم أو اليوم أو العلاقات. اسألوا الطبيب عن التحويل المناسب.</p></div>' +
-        "</div></section>" +
-      safetyNote() + "</div>";
+    seo("الدعم العائلي", "أدوات عملية لمساندة شخص عزيز مع الحفاظ على استقلاليته وربط المساعدة بهدفه الشخصي.");
+    return pageHeader("Family Support", "كيف أساند شخصاً أحبه؟", "مساحة عملية للعائلة ومقدّمي الرعاية: استمعوا، خططوا معاً، واسألوا الشخص عن نوع الدعم الذي يفضله.", "family-page-header") + window.KN_FAMILY_SUPPORT.markup();
+  }
+
+  function pageMentalSupport() {
+    seo("الدعم النفسي", "مساحة تفاعلية للمريض للتعامل مع المشاعر واختيار خطوة صغيرة مرتبطة بهدفه الشخصي.");
+    return window.KN_MENTAL_SUPPORT.markup();
   }
 
   var BMI_CATEGORIES = [
@@ -445,7 +417,13 @@
 
   function pageNutrition() {
     seo("التغذية ومؤشر كتلة الجسم", "احسب مؤشر كتلة الجسم للبالغين وتعرّف على إرشادات عامة للتغذية مع الانسداد الرئوي المزمن.");
-    return pageHeader("التغذية", "التغذية ومؤشر كتلة الجسم", "احسب المؤشر باستخدام طولك ووزنك، واقرأ كيف تفهم النتيجة مع فريقك الطبي.") +
+    return '<section class="nutrition-infographic rise" aria-labelledby="nutrition-title"><header class="nutrition-infographic-header"><span class="nutrition-apple" aria-hidden="true">🍏</span><div><h1 id="nutrition-title" class="font-display">التغذية الصحية لمرضى COPD</h1><p>غذاء متوازن… لحياة أجمل</p></div></header>' +
+      '<div class="nutrition-board"><figure class="nutrition-senior-card"><img src="assets/nutrition/healthy-meal-senior.jpg" alt="رجل مسن يستمتع بوجبة صحية من الخضار" width="430" height="573"><figcaption>وجبات متنوعة… وقوة لليوم</figcaption></figure>' +
+      '<div class="nutrition-board-side"><section class="nutrition-food-panel nutrition-foods"><h2><span aria-hidden="true">✓</span> ماذا نأكل؟</h2><div class="nutrition-food-grid">' +
+      '<article><span aria-hidden="true">🥦</span><p>خضار وفواكه طازجة</p></article><article><span aria-hidden="true">🌾</span><p>حبوب كاملة</p></article><article><span aria-hidden="true">🐟</span><p>بروتين صحي: سمك، بيض، وبقوليات</p></article><article><span aria-hidden="true">🥛</span><p>لبن ومنتجات ألبان</p></article></div></section>' +
+      '<section class="nutrition-food-panel nutrition-limit"><h2><span aria-hidden="true">⌄</span> ماذا نخفّف؟</h2><div class="nutrition-food-grid nutrition-limit-grid"><article><span aria-hidden="true">🍟</span><p>الأطعمة المقلية والدسمة</p></article><article><span aria-hidden="true">🍩</span><p>الحلويات والسكريات</p></article><article><span aria-hidden="true">🧂</span><p>الأطعمة كثيرة الملح</p></article></div></section>' +
+      '<section class="nutrition-food-panel nutrition-key-tips"><h2><span aria-hidden="true">✦</span> نصائح مهمة</h2><ul><li>وزّع أكلك على وجبات أصغر إذا كانت الوجبة الكبيرة تتعبك.</li><li>أضف مصدراً للبروتين إلى وجباتك لدعم القوة والعضلات.</li><li>إذا نزل وزنك دون قصد أو قلت شهيتك، شارك ذلك مع اختصاصي التغذية.</li></ul></section></div></div>' +
+      '<a class="nutrition-bmi-jump" href="#bmi-title">احسب مؤشر كتلة الجسم <span aria-hidden="true">↓</span></a></section>' +
       '<section class="bmi-layout" aria-labelledby="bmi-title">' +
         '<form id="bmi-form" class="panel bmi-form" autocomplete="off" novalidate>' +
           '<h2 id="bmi-title" class="font-display h-sub">حاسبة BMI</h2>' +
@@ -463,13 +441,8 @@
           '<p id="bmi-category" class="font-display h-small"></p><p id="bmi-advice" class="mt-xs"></p></div>' +
           '<p class="small muted mt-sm">الفئة تقريبية. المؤشر وحده ما بيقيس العضلات أو يشخّص سوء التغذية، وما بيحدّد هدف وزن مناسب لك.</p>' +
         '</div></section>' +
-      '<section aria-labelledby="nutrition-guide" class="mt-xl">' +
-        '<h2 id="nutrition-guide" class="font-display h-section mb-md">الأكل اليومي مع الانسداد الرئوي المزمن</h2>' +
-        '<div class="grid grid-3">' +
-          '<div class="soft soft-sage"><h3 class="font-display h-small">نوّع وجباتك</h3><p class="mt-xs">اختَر أطعمة متنوعة، مثل العدس والبيض واللبن، مع الخضار والفواكه والحبوب الكاملة حسب ما يناسبك.</p></div>' +
-          '<div class="soft soft-sand"><h3 class="font-display h-small">إذا أتعبك الأكل</h3><p class="mt-xs">جرّب وجبات أصغر ومتفرقة، وخذ وقتك أثناء الأكل. إذا استمرت صعوبة إكمال الوجبات، احكِ مع فريقك الطبي.</p></div>' +
-          '<div class="soft soft-sky"><h3 class="font-display h-small">انتبه لتغيّر الوزن</h3><p class="mt-xs">إذا لاحظت نزولًا غير مقصود في وزنك أو تراجعًا في شهيتك، ناقش ذلك مع فريقك حتى لو كان مؤشر كتلة جسمك ضمن النطاق الصحي.</p></div>' +
-        '</div><p class="small muted mt-md">المصادر <a class="text-link" href="https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html">فئات BMI لدى CDC</a> و<a class="text-link" href="https://www.lung.org/lung-health-diseases/lung-disease-lookup/copd/living-with-copd/nutrition">التغذية مع الانسداد الرئوي المزمن لدى جمعية الرئة الأمريكية</a>.</p></section>';
+      window.KN_NUTRITION.markup() +
+      '<p class="small muted mt-xl">المؤشر والفئات تقديرية ولا تشخّص سوء التغذية أو تحدد خطة شخصية. المصادر: <a class="text-link" href="https://www.cdc.gov/bmi/adult-calculator/bmi-categories.html">CDC</a> و<a class="text-link" href="https://www.lung.org/lung-health-diseases/lung-disease-lookup/copd/living-with-copd/nutrition">جمعية الرئة الأمريكية</a>.</p>';
   }
 
   function measurement(value) {
@@ -519,19 +492,43 @@
 
   function pageAbout() {
     seo("عن المشروع وفريق العمل", "تعرّف على خطوة نفس، المشروع الطلابي الذي يقدّم محتوى عربيًا مبسّطًا عن الانسداد الرئوي المزمن.");
-    return '<div class="stack-xl">' +
-      '<div class="about-intro">' + pageHeader("عن المشروع", "خطوة نفس", "مشروع طلابي تثقيفي للبالغين المتعايشين مع الانسداد الرئوي المزمن وعائلاتهم.") +
+    var studentTeam = [
+      { name: "Salma Al-ghawanmeh", email: "salma_kefah1@icloud.com", image: "assets/team-salma.jpg" },
+      { name: "Esra Hasan", email: "esrraa912@gmail.com", image: "assets/team-esraa.jpg" },
+      { name: "Mayar Momani", email: "mayarmomani337@gmail.com", image: "assets/team-mayar.jpg" },
+      { name: "Ibrahim Mustafa", email: "iomustafa22@ams.just.edu.jo" },
+      { name: "Ayh Aleroud", email: "afalarood22@ams.just.edu.jo", image: "assets/team-afalarood.jpg" },
+      { name: "Areeg Alshurman", email: "areejbassem66@gmail.com" }
+    ];
+    var teamCards = studentTeam.map(function (member, index) {
+      var initials = member.name.split(/\s+/).map(function (part) { return part.charAt(0); }).join("").slice(0, 2).toUpperCase();
+      var portrait = member.image
+        ? '<img class="team-photo" src="' + member.image + '" alt="صورة عضو من فريق المشروع" width="112" height="112" loading="lazy">'
+        : '<span class="team-photo team-photo-empty" aria-label="لا توجد صورة متاحة">' + esc(initials) + '</span>';
+      return '<article class="panel team-card">' + portrait +
+        '<div><p class="small strong primary-fg">عضو في الفريق الطلابي · ' + String(index + 1).padStart(2, "0") + '</p>' +
+        '<h3 class="font-display h-small mt-xs"><bdi lang="en" dir="ltr">' + esc(member.name) + '</bdi></h3>' +
+        '<a class="team-email" href="mailto:' + esc(member.email) + '" dir="ltr">' + esc(member.email) + '</a></div></article>';
+    }).join("");
+    return '<div class="stack-xl about-page">' +
+      '<div class="about-intro">' + pageHeader("عن المشروع وفريق العمل", "خطوة نفس", "مشروع طلابي تثقيفي للبالغين المتعايشين مع الانسداد الرئوي المزمن وعائلاتهم.", "about-page-header") +
         '<p>يجمع الموقع دروسًا عربية قصيرة وإرشادات للعائلة وأدوات تساعد الزائر على اختيار هدف وتجهيز أسئلته لفريقه الطبي.</p></div>' +
-      '<section aria-labelledby="about-team"><h2 id="about-team" class="font-display h-section mb-md">فريق العمل</h2>' +
-        '<div class="grid grid-2">' +
-          '<article class="panel about-credit"><span class="home-lesson-icon">' + icon("users") + '</span>' +
-          '<h3 class="font-display h-small mt-sm">الفريق الطلابي</h3>' +
-          '<p class="muted mt-xs">المشاركة في إعداد المشروع التثقيفي.</p></article>' +
-          '<article class="panel about-credit"><span class="home-lesson-icon strong" aria-hidden="true" dir="ltr">FT</span>' +
-          '<p class="small strong primary-fg mt-sm">التصميم والتطوير</p>' +
-          '<h3 class="font-display h-small mt-xs" data-testid="about-developer"><bdi lang="en" dir="ltr">Fatima Tawalbeh</bdi></h3>' +
-          '<p class="muted"><bdi lang="en" dir="ltr">Web Development Engineer</bdi></p></article>' +
-        '</div></section>' +
+      '<section class="program-affiliation panel" aria-label="الجهة الأكاديمية الداعمة للمشروع">' +
+        '<img src="assets/respiratory-therapy-program-logo.jpeg" alt="شعار برنامج العلاج التنفسي، جامعة العلوم والتكنولوجيا الأردنية" width="128" height="128" loading="lazy">' +
+        '<div><p class="eyebrow">الجهة الأكاديمية</p><h2 class="font-display h-small">برنامج العلاج التنفسي</h2>' +
+        '<p class="muted mt-xs">جامعة العلوم والتكنولوجيا الأردنية</p></div></section>' +
+      '<section aria-labelledby="about-team"><div class="team-section-heading"><div><p class="eyebrow">الأفكار والعمل المشترك</p><h2 id="about-team" class="font-display h-section">فريق العمل</h2><p class="muted mt-xs">الطلاب المشاركون في إعداد مشروع خطوة نفس.</p></div><span class="team-count">' + studentTeam.length + ' طلاب</span></div><div class="grid grid-3 team-grid">' + teamCards + '</div></section>' +
+      '<section class="team-lead-grid" aria-label="الإشراف والتطوير">' +
+        '<article class="panel team-lead team-lead-supervisor"><img class="team-photo team-supervisor-photo" src="assets/team-alaa-ashour.jpg" alt="الدكتور علاء عاشور" width="112" height="112" loading="lazy">' +
+        '<div><p class="team-role-label">الإشراف الأكاديمي</p><h2 class="font-display h-small mt-xs"><bdi lang="en" dir="ltr">D. Alaa Ashour</bdi></h2>' +
+        '<a class="team-email" href="mailto:afashour@just.edu.jo" dir="ltr">afashour@just.edu.jo</a></div></article>' +
+        '<article class="panel team-lead team-lead-developer"><img class="team-photo team-developer-photo" src="assets/team-fatima.jpg" alt="Fatima Tawalbeh" width="112" height="112" loading="lazy">' +
+        '<div><p class="team-role-label">تصميم وتطوير الموقع</p><h2 class="font-display h-small mt-xs" data-testid="about-developer"><bdi lang="en" dir="ltr">Fatima Tawalbeh</bdi></h2>' +
+        '<p class="team-developer-title"><bdi lang="en" dir="ltr">Web Development Engineer</bdi></p><div class="team-developer-contact" aria-label="روابط التواصل">' +
+        '<a class="team-contact-link team-linkedin-link" href="https://www.linkedin.com/in/fatima-tawalbeh/" target="_blank" rel="noopener noreferrer">LinkedIn <span aria-hidden="true">↗</span></a>' +
+        '<a class="team-contact-link team-whatsapp-link" href="https://wa.me/962772574463" target="_blank" rel="noopener noreferrer" aria-label="راسل Fatima على واتساب 0772574463">WhatsApp <bdi dir="ltr">0772574463</bdi></a>' +
+        '<a class="team-contact-link" href="tel:+962776549218" dir="ltr">0776549218</a></div></div></article>' +
+      '</section>' +
       '<p class="muted">للاطّلاع على المصادر المستخدمة في المحتوى، افتح <a href="#/references" class="text-link">صفحة المراجع</a>.</p></div>';
   }
 
@@ -580,14 +577,22 @@
   function route(path) {
     if (path === "/") return pageHome();
     if (path === "/focus") return pageFocus();
+    if (path === "/respiratory-guide") {
+      seo("دليلك للتنفّس", "شرح عربي مبسط عن الانسداد الرئوي المزمن، أعراضه وأسبابه وفحوصاته وخيارات التعامل معه.");
+      return '<header class="nutrition-infographic-header respiratory-guide-title rise" aria-labelledby="respiratory-guide-title"><span class="nutrition-apple respiratory-title-mark" aria-hidden="true"><img src="assets/respiratory-guide/healthy-lungs.jpg" alt=""></span><div><h1 id="respiratory-guide-title" class="font-display">دليلك للتنفّس</h1><p>افهم الرئتين والأعراض وخيارات الرعاية بلغة بسيطة</p></div></header>' + window.KN_RESPIRATORY_GUIDE.markup();
+    }
     if (path === "/cat") {
       seo("تقييم CAT", "افهم نتيجة تقييم أثر الانسداد الرئوي المزمن واختر دروسًا مرتبطة بإجاباتك.");
-      return pageHeader("تقييم CAT", "أثر المرض على حياتك اليومية", "أكمل النموذج العربي الرسمي، ثم ارجع إلى هذه الصفحة وانقل درجات البنود الثمانية بالترتيب.") + window.KN_CAT.page();
+      return window.KN_CAT.page();
     }
     if (path === "/journey") return pageJourney();
     if (path === "/breathing") {
       seo("مختبر التنفس", "تقنيات التنفّس المستخدمة في التأهيل الرئوي.");
-      return pageHeader("Breathing Techniques", "مختبر التنفس", "اختر تقنية لقراءة خطواتها، ثم مشاهدة الحركة والاستماع إلى شرحها.") + window.KN_LAB.index();
+      return '<header class="nutrition-infographic-header breathing-index-title rise" aria-labelledby="breathing-index-title"><span class="nutrition-apple respiratory-title-mark" aria-hidden="true"><img src="assets/respiratory-guide/healthy-lungs.jpg" alt=""></span><div><h1 id="breathing-index-title" class="font-display">مختبر التنفّس</h1><p>اختر تقنية، ثم اقرأ خطواتها وشاهد محاكاتها</p></div></header>' + window.KN_LAB.index();
+    }
+    if (path === "/activity") {
+      seo("الحركة والنشاط البدني", "أفكار تثقيفية لتخطيط الحركة والنشاط مع COPD، مع ربطها بالهدف الشخصي ومختبر التنفس.");
+      return window.KN_ACTIVITY.markup();
     }
     var technique = window.KN_LAB.lessons.find(function (t) { return path === "/breathing/" + t.id || path === "/journey/" + t.id; });
     if (technique) { seo(technique.title, technique.intro); return window.KN_LAB.page(technique); }
@@ -597,6 +602,7 @@
     if (path === "/progress") return pageProgress();
     if (path === "/nutrition") return pageNutrition();
     if (path === "/family") return pageFamily();
+    if (path === "/mental-support") return pageMentalSupport();
     if (path === "/about") return pageAbout();
     if (path === "/references") return pageReferences();
     return pageNotFound();
@@ -609,10 +615,15 @@
 
   function renderNav(loc) {
     var desk = document.getElementById("desktop-nav-list");
-    desk.innerHTML = NAV.slice(1).map(function (n) {
+    var primaryNav = NAV.slice(1, 10);
+    var moreNav = NAV.slice(10);
+    desk.innerHTML = primaryNav.map(function (n) {
       var on = isActive(n.href, loc);
-      return '<li><a href="#' + n.href + '" class="nav-link' + (on ? " is-on" : "") + '"' + (on ? ' aria-current="page"' : "") + ' data-testid="link-nav-' + n.href.slice(1) + '">' + esc(n.label) + "</a></li>";
-    }).join("");
+      return '<li><a href="#' + n.href + '" class="nav-link' + (on ? " is-on" : "") + '"' + (on ? ' aria-current="page"' : "") + ' data-testid="link-nav-' + n.href.slice(1) + '"><span class="nav-icon">' + icon(n.icon) + '</span><span class="nav-label">' + esc(n.label) + "</span></a></li>";
+    }).join("") + '<li class="nav-more-item"><details class="nav-more"' + (moreNav.some(function (n) { return isActive(n.href, loc); }) ? " open" : "") + '><summary class="nav-link nav-more-trigger' + (moreNav.some(function (n) { return isActive(n.href, loc); }) ? " is-on" : "") + '"><span class="nav-icon">' + icon("users") + '</span><span class="nav-label">الدعم والمراجع</span><span class="nav-more-chevron" aria-hidden="true">⌄</span></summary><ul class="nav-more-menu">' + moreNav.map(function (n) {
+      var on = isActive(n.href, loc);
+      return '<li><a href="#' + n.href + '" class="nav-link' + (on ? " is-on" : "") + '"' + (on ? ' aria-current="page"' : "") + ' data-testid="link-nav-' + n.href.slice(1) + '"><span class="nav-icon">' + icon(n.icon) + '</span><span class="nav-label">' + esc(n.label) + "</span></a></li>";
+    }).join("") + "</ul></details></li>";
     document.getElementById("mobile-nav-list").innerHTML = NAV.map(function (n) {
       var on = isActive(n.href, loc);
       return '<li><a href="#' + n.href + '" class="mnav-link' + (on ? " is-on" : "") + '"' + (on ? ' aria-current="page"' : "") + ' data-testid="link-mobile-' + (n.href.slice(1) || "home") + '">' + esc(n.label) + "</a></li>";
@@ -655,6 +666,12 @@
     main.innerHTML = route(path);
     window.KN_LAB.mount(main);
     if (path === "/cat") window.KN_CAT.mount(main);
+    if (path === "/activity") window.KN_ACTIVITY.mount(main);
+    if (path === "/nutrition") window.KN_NUTRITION.mount(main);
+    if (path === "/respiratory-guide") window.KN_RESPIRATORY_GUIDE.mount(main);
+    if (path === "/family") window.KN_FAMILY_SUPPORT.mount(main);
+    if (path === "/mental-support") window.KN_MENTAL_SUPPORT.mount(main);
+    if (path === "/goal") window.KN_GOAL_JOURNEY.mount(main);
     renderNav(path);
     renderStorage();
     if (isNav) {
@@ -801,6 +818,9 @@
         if (first) first.focus({ preventScroll: true });
         break;
       case "toggle-lesson": S.toggleLesson(el.getAttribute("data-id")); break;
+      case "goal-step-done":
+        if (window.KN_GOAL_JOURNEY.completeNext()) { toast("سُجّل إنجاز الخطوة. تقدّمك يُبنى على الوتيرة التي تناسبك."); render(false); }
+        break;
       case "clear-goal":
         S.setGoal(null);
         main.querySelector('input[name="goal"]').focus({ preventScroll: true });
@@ -810,11 +830,16 @@
       case "reset-cancel": closeReset(); break;
       case "reset-confirm":
         var resetSaved = S.resetAll();
+        window.KN_MENTAL_SUPPORT.clear();
+        window.KN_GOAL_JOURNEY.clear();
         closeReset();
         toast(resetSaved ? "تم مسح بياناتك من هذا المتصفح" : "تعذّر مسح البيانات المحفوظة في المتصفح");
         break;
       case "clear-corrupt":
-        toast(S.resetAll() ? "تم مسح البيانات القديمة" : "تعذّر مسح البيانات المحفوظة في المتصفح");
+        var resetOk = S.resetAll();
+        window.KN_MENTAL_SUPPORT.clear();
+        window.KN_GOAL_JOURNEY.clear();
+        toast(resetOk ? "تم مسح البيانات القديمة" : "تعذّر مسح البيانات المحفوظة في المتصفح");
         main.focus();
         break;
       case "dismiss-corrupt": S.dismissCorrupt(); main.focus(); break;

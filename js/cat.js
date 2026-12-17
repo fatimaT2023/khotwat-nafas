@@ -23,12 +23,10 @@
   function page() {
     const rows = domains.map(([name], i) => '<label class="cat-row"><span>البند ' + number.format(i + 1) + ' · ' + name + '</span><select required aria-label="درجة البند ' + number.format(i + 1) + '، ' + name + '"><option value="">اختر الدرجة</option>' +
       [0,1,2,3,4,5].map(n => '<option value="' + n + '">' + number.format(n) + '</option>').join("") + '</select></label>').join("");
-    return '<p><a class="btn-lg btn-primary" href="' + official + '" target="_blank" rel="noopener noreferrer">افتح اختبار CAT العربي الرسمي (نافذة جديدة)</a></p>' +
-      '<form class="panel mt-lg" id="cat-form"><h2 class="font-display h-sub">درجات نموذجك المكتمل</h2><p class="muted">انقل درجة كل بند من ٠ إلى ٥. تُحسب النتيجة عند اكتمال الدرجات.</p><div class="grid grid-2 mt-md">' + rows + '</div></form>' +
-      '<section class="mt-md" id="cat-result" aria-live="polite"></section>' +
-      '<p class="mt-md">يقيس CAT أثر المرض كما تصفه. النتيجة للتثقيف ومناقشتها مع فريقك المعالج، ولا تُستخدم للتشخيص أو لاتخاذ قرار علاجي. عند ألم صدر جديد أو ضيق نفس شديد اطلب المساعدة العاجلة.</p>' +
-      '<p class="small mt-xs"><a class="text-link" href="' + guide + '">دليل تفسير CAT الرسمي</a></p>' +
-      '<div class="btn-row mt-md"><button type="button" id="cat-save" class="btn-lg btn-primary" hidden>احفظ النتيجة على هذا الجهاز</button><button type="button" id="cat-restart" class="btn-lg btn-outline">إعادة التقييم</button><button type="button" id="cat-delete" class="btn-lg btn-danger-outline" hidden>احذف النتيجة المحفوظة</button></div><p class="small muted mt-xs">الحفظ اختياري ويشمل درجات البنود على هذا المتصفح فقط.</p><p id="cat-status" role="status"></p>';
+    return '<section class="cat-infographic rise" aria-labelledby="cat-title"><header class="nutrition-infographic-header"><span class="nutrition-apple cat-mark" aria-hidden="true">✓</span><div><h1 id="cat-title" class="font-display">تقييم أثر COPD · CAT</h1><p>افهم كيف تؤثر الأعراض على يومك</p></div></header>' +
+      '<div class="cat-board"><aside class="cat-overview"><div class="cat-clipboard-art" aria-hidden="true"><span>CAT</span><i>✓</i><i>✓</i><i>✓</i></div><h2 class="font-display h-sub">ما هو التقييم؟</h2><p>ثمانية بنود تساعدك على وصف أثر المرض على حياتك اليومية خلال الأسابيع الأربعة الماضية.</p><a class="btn-lg btn-primary mt-md" href="' + official + '" target="_blank" rel="noopener noreferrer">ابدأ النموذج العربي الرسمي ↗</a><a class="text-link cat-guide-link" href="' + guide + '" target="_blank" rel="noopener noreferrer">دليل CAT الرسمي</a><div class="cat-scale" aria-label="مستويات مجموع النقاط"><strong>مجموع النقاط: ٠–٤٠</strong><div><span class="cat-band cat-band-low">أثر أقل<br>٠–٩</span><span class="cat-band cat-band-mid">متوسط<br>١٠–٢٠</span><span class="cat-band cat-band-high">مرتفع<br>٢١–٣٠</span><span class="cat-band cat-band-vhigh">مرتفع جداً<br>٣١–٤٠</span></div><p class="small muted">كلما زادت النتيجة، زاد الأثر الذي تصفه إجاباتك.</p></div></aside>' +
+      '<div class="cat-entry"><form class="panel" id="cat-form"><div class="cat-form-heading"><span class="cat-step-number">٨</span><div><h2 class="font-display h-sub">انقل درجات إجاباتك</h2><p class="muted">اختر درجة كل بند من النموذج الرسمي. تُحسب النتيجة تلقائياً بعد اكتمالها.</p></div></div><div class="cat-rows">' + rows + '</div></form></div></div>' +
+      '<section class="cat-result-area mt-md" id="cat-result" aria-live="polite"></section><div class="panel cat-disclaimer mt-md"><p>هذا التقييم يصف أثر المرض ولا يشخّصه أو يحدد العلاج. ناقش نتيجتك مع الفريق المعالج. عند أعراض شديدة أو جديدة، اتبع خطة الرعاية واطلب المساعدة المناسبة.</p><div class="btn-row mt-sm"><button type="button" id="cat-save" class="btn-lg btn-primary" hidden>احفظ النتيجة على هذا الجهاز</button><button type="button" id="cat-restart" class="btn-lg btn-outline">إعادة التقييم</button><button type="button" id="cat-delete" class="btn-lg btn-danger-outline" hidden>احذف النتيجة المحفوظة</button></div><p class="small muted mt-xs">الحفظ اختياري ويشمل الدرجات على هذا المتصفح فقط.</p><p id="cat-status" role="status"></p></div></section>';
   }
   function mount(root) {
     const form = root.querySelector("#cat-form");
@@ -47,9 +45,24 @@
       const peak = Math.max(...scores);
       const next = domains.map(([name,id,tip], i) => scores[i] === peak && peak > 0 ?
         '<li><strong>' + name + ' (' + number.format(peak) + '/٥)</strong> — ' + tip + ' ' + lesson(id) + '</li>' : '').join('');
+      const highest = i => peak > 0 && scores[i] === peak;
+      const areaCards = [];
+      if (highest(3) || highest(4)) areaCards.push(
+        '<section class="mt-md"><h4 class="font-display h-small">الحركة والنشاط</h4><p>ظهرت صعوبة النشاط أو الدرج ضمن أعلى إجاباتك. ابدأ بدليل الحركة لتختار محتوى يناسب احتياجك، ثم ناقش ملاءمة النشاط مع فريقك.</p><ul class="disc"><li><a class="text-link" href="#/activity">افتح دليل الحركة والنشاط البدني</a> لاختيار نوع النشاط الذي يشغلك.</li><li>وزّع المهام، وخطّط لفترات راحة، ورتّب الأدوات لتكون قريبة. ' + lesson("pacing") + '</li><li>تعرّف على مهارات التنفس المستخدمة أثناء النشاط عبر <a class="text-link" href="#/breathing">مختبر التنفس</a>.</li><li>ناقش الحركة المناسبة لك ضمن خطة فريقك المعالج. ' + lesson("activity-plan") + '</li></ul></section>'
+      );
+      if (highest(2) || highest(3) || highest(5)) areaCards.push(
+        '<section class="mt-md"><h4 class="font-display h-small">القلق والخوف من ضيق النفس</h4><p>إذا كان ضيق النفس يثير القلق أو الخوف لديك، تعرّف على العلاقة بينهما، وأفكار الاسترخاء والتوعية، ومتى تطلب دعمًا من مختص.</p><p>' + lesson("anxiety") + ' · ' + lesson("feelings") + '</p></section>'
+      );
+      if (highest(6) || highest(7)) areaCards.push(
+        '<section class="mt-md"><h4 class="font-display h-small">النوم والطاقة</h4><ul class="disc"><li>راجع عادات النوم، ودوّن ما يؤثر في راحتك لمناقشته مع فريقك المعالج.</li><li>اطّلع على <a class="text-link" href="https://www.lung.org/lung-health-diseases/lung-disease-lookup/copd/living-with-copd/nutrition" target="_blank" rel="noopener noreferrer">معلومات التغذية والوجبات مع COPD</a>.</li><li>إذا استمر التعب، ناقشه مع فريقك. ويمكنك استكشاف ' + lesson("pacing") + ' لتنظيم الجهد.</li></ul></section>'
+      );
+      if (highest(5)) areaCards.push(
+        '<section class="mt-md"><h4 class="font-display h-small">العائلة والحياة الاجتماعية</h4><p>أفكار لطلب المساعدة بالطريقة التي تناسبك، والمحافظة على التواصل، والتخطيط للعودة إلى الأنشطة المهمة بالتنسيق مع فريقك.</p><p>' + lesson("family-participation") + ' · ' + lesson("personal-goals") + '</p></section>'
+      );
       result.innerHTML = '<div class="panel"><h2 class="font-display h-sub">نتيجتك ' + number.format(sum) + ' من ٤٠ · تأثير ' + level +
         '</h2><h3 class="font-display h-small mt-md">خطوتك القادمة</h3>' + (next ? '<p>هذه أعلى الدرجات في إجاباتك، مع مواد تعليمية لكل مجال.</p><ul class="disc">' + next + '</ul>' :
         '<p>جميع درجاتك صفر. يمكنك استكشاف ما يهمّك في <a class="text-link" href="#/journey">المكتبة التعليمية</a>.</p>') +
+        (areaCards.length ? '<div class="mt-md">' + areaCards.join("") + '</div>' : '') +
         (peak > 0 && scores[3] === peak ? '<p class="mt-sm">لأن ضيق النفس مع الجهد كان من أعلى درجاتك، نقترح <a class="text-link" href="#/breathing">مختبر التنفس</a> للتعرّف بالصوت والرسم على تقنيات التنفّس المستخدمة في التأهيل الرئوي.</p>' : '') +
         (peak > 0 && scores[5] === peak ? '<p class="mt-sm">إذا كان القلق يشغلك أيضًا، يمكنك قراءة ' + lesson("anxiety") + '.</p>' : '') + '</div>';
     }
